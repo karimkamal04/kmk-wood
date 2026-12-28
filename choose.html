@@ -1,0 +1,623 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Wood colour chooser</title>
+<meta name="claude:search" content="A colour and accessory chooser for made-to-order joinery. The client picks a kitchen, wardrobe, room door or table, taps board colours, solid woods, worktops, handles and fittings with their order codes, sees a drawing recolour at once, then sends the list by WhatsApp or copies it. English and Arabic. Also known as a swatch book, decor picker or material selector.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;700&family=IBM+Plex+Sans+Arabic:wght@400;500;700&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#1a1a19);--ink:light-dark(#1b1b1a,#f2f1ee);--soft:light-dark(#5c5b58,#b5b3ad);--line:light-dark(#d8d8d4,#3d3c39);--wall:light-dark(#d8d8d4,#33322f);--floor:light-dark(#bdbcb6,#262523);--pick:light-dark(#1f6049,#7cc9a8);--on:light-dark(#fff,#1a1a19)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Hanken Grotesk","IBM Plex Sans Arabic",system-ui,sans-serif;padding-bottom:76px}
+button,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--pick);outline-offset:2px}
+header{display:flex;flex-wrap:wrap;gap:8px 20px;align-items:center;justify-content:space-between;padding:14px 16px}
+h1{font-size:clamp(24px,3.2vw,36px);line-height:1.05;margin:0;font-weight:700}
+h2{font-size:22px;line-height:1.15;margin:0 0 4px}
+p{margin:0;max-width:66ch}
+.soft{color:var(--soft);font-size:14px}
+.row{display:flex;gap:8px;overflow-x:auto;padding:4px 16px;scrollbar-width:none}
+.row>*{flex:none}
+.tab,.chip{min-height:44px;padding:0 16px;border:1px solid var(--line);background:none;border-radius:4px}
+.chip{border-radius:22px;padding:0 14px;font-size:15px}
+.tab[aria-pressed=true],.chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.tab i{display:inline-block;width:14px;height:14px;border-radius:50%;margin-inline-end:8px;vertical-align:-2px;border:1px solid var(--soft)}
+#scene{position:sticky;top:0;z-index:2;background:var(--wall);overflow:hidden}
+#scene svg{display:block;width:100%;height:min(29vh,330px);overflow:visible;position:relative;z-index:-1}
+#now{padding:8px 16px;background:var(--bg);display:flex;flex-wrap:wrap;gap:2px 14px;min-height:40px;font-size:15px}
+#now a,.link{color:var(--pick)}
+.pad{padding:16px}
+#grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:14px 10px;padding:8px 16px 16px}
+#grid button{border:0;background:none;padding:0;text-align:start;font-size:14px;line-height:1.25}
+#grid .sw{display:block;width:100%;aspect-ratio:1;border-radius:3px;margin-bottom:6px;box-shadow:inset 0 0 0 1px #0002}
+#grid [aria-pressed=true] .sw{outline:4px solid var(--pick);outline-offset:2px}
+#grid b{display:block;font-weight:700;text-transform:capitalize}
+#grid small,.code{font-size:13px;color:var(--soft);unicode-bidi:isolate;direction:ltr}
+#grid small{display:block;overflow-wrap:anywhere;text-align:start}
+#parts{background:var(--bg);padding-block:4px 10px;border-bottom:1px solid var(--line)}
+#grid.fins{grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}
+#grid.wide{grid-template-columns:repeat(auto-fill,minmax(220px,1fr))}
+#grid.wide button{border:1px solid var(--line);border-radius:4px;padding:12px}
+#grid.wide [aria-pressed=true]{border-color:var(--pick);box-shadow:0 0 0 2px var(--pick)}
+#grid .hd{border:1px solid var(--line);border-radius:4px;padding:10px}
+#grid .hd img{display:block;width:100%;height:84px;object-fit:contain;margin-bottom:6px}
+#grid.wide img{float:inline-end;width:84px;height:84px;object-fit:contain;margin-inline-start:8px}
+.fin{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px}
+#grid .fin button{width:44px;height:44px;border-radius:50%;border:2px solid var(--line)}
+#grid .fin [aria-pressed=true]{outline:3px solid var(--pick);outline-offset:1px}
+#find{width:210px;border-radius:22px;min-height:44px;font-size:16px;padding:0 12px;border:1px solid var(--soft);background:var(--bg)}
+label{display:block;font-weight:500;margin-bottom:4px}
+#send{background:var(--wall);padding:28px 16px 40px}
+#send>div{max-width:760px;margin:auto}
+#list{margin:16px 0;padding:0;list-style:none;background:var(--bg)}
+#list li{display:flex;gap:12px;align-items:center;padding:10px 12px;border-bottom:1px solid var(--line)}
+#list .sw{flex:none;width:44px;height:44px;border-radius:3px;box-shadow:inset 0 0 0 1px #0002}
+#list span{flex:1}
+#list button{min-width:44px;min-height:44px;border:0;background:none;text-decoration:underline;font-size:14px}
+.two,.three{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 12px}.three{grid-template-columns:repeat(3,minmax(0,1fr))}fieldset{border:0;margin:0;padding:0}legend{padding:0;font-weight:700;margin-bottom:6px}#home{color:inherit;display:inline-flex;align-items:center;min-height:44px}
+#send input,textarea{width:100%;min-height:44px;font-size:16px;padding:10px 12px;border:1px solid var(--soft);border-radius:4px;background:var(--bg);margin-bottom:12px}
+.go{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:0 20px;border-radius:4px;background:var(--pick);color:var(--on);text-decoration:none;border:0;font-weight:700}
+.go.alt{background:none;color:var(--ink);border:1px solid var(--ink)}
+#bar{position:fixed;inset:auto 0 0;z-index:3;display:flex;gap:12px;align-items:center;justify-content:space-between;padding:10px 16px;background:var(--bg);border-top:1px solid var(--line)}
+@media(min-width:900px){
+ main{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);align-items:start}
+ #scene svg{height:calc(100vh - 340px);max-height:640px}
+}
+</style>
+</head>
+<body>
+<header>
+ <div><a id="home" href="index.html" data-t="home" hidden></a><p id="brand" style="margin:0;font-weight:600" hidden></p><h1 data-t="title"></h1><p class="soft" data-t="sub"></p></div>
+ <button class="chip" id="lang"></button>
+</header>
+<div class="row" id="pieces" style="padding-bottom:12px"></div>
+<main>
+ <div id="scene"><svg id="pic" viewBox="0 0 600 420" role="img" aria-label="Drawing of the chosen piece"></svg><div id="now" aria-live="polite"></div><div class="row" id="parts"></div></div>
+ <section id="pickers">
+  <div class="pad" style="padding-bottom:4px"><h2 id="ph"></h2><p class="soft" id="pn"></p></div>
+  <div id="filters"><div class="row" id="brands"></div><div class="row"><input id="find" type="search"><span id="kinds" style="display:flex;gap:8px"></span></div></div>
+  <div id="grid"></div>
+  <div class="pad" style="padding-top:0"><button class="go alt" id="more" hidden></button></div>
+ </section>
+</main>
+<section id="send"><div>
+ <h2 data-t="yours"></h2><p class="soft" data-t="warn"></p>
+ <ul id="list"></ul>
+ <label for="who" data-t="who"></label><input id="who" autocomplete="off">
+ <div class="two"><div><label for="tel" data-t="tel"></label><input id="tel" type="tel" autocomplete="tel" dir="ltr"></div><div><label for="area" data-t="area"></label><input id="area" autocomplete="address-level2"></div></div>
+ <fieldset><legend data-t="size"></legend><div class="three"><div><label for="dw" data-t="dw"></label><input id="dw" inputmode="decimal"></div><div><label for="dh" data-t="dh"></label><input id="dh" inputmode="decimal"></div><div><label for="dd" id="ddl"></label><input id="dd" inputmode="decimal"></div></div></fieldset>
+ <label for="note" data-t="note"></label><textarea id="note" rows="2"></textarea>
+ <div style="display:flex;flex-wrap:wrap;gap:10px"><a class="go" id="wa" target="_blank" rel="noopener" data-t="wa"></a><a class="go alt" id="mail" data-t="mail" hidden></a><button class="go alt" id="copy" data-t="copy"></button><button class="go alt" id="clear" data-t="clear"></button></div>
+ <p id="msg" role="status" style="margin-top:10px"></p>
+</div></section>
+<div id="bar"><span id="count"></span><a class="go" href="#send" data-t="review"></a></div>
+<script src="config.js"></script>
+<script>
+{
+const $=i=>document.getElementById(i);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+/* ---------- data: names and codes as printed by each maker; colours are averages, pairs of [mean, dark] ---------- */
+const kc='f9f9f7f9f9f7 fff5dafff5da f2ecdef2ecde f9e9d2f9e9d2 f1e9dcf0e8db f2e9d8f2e9d8 ebe5d9ebe5d9 ddd8d2ddd8d2 d6d5ddd6d5dd d8d6c9d8d6c9 d8d2c4d8d2c4 d7d0bed7d0be d4cac0d4cac0 c8c9cbc8c9cb cbc7bbcac5b9 c4bab0c4bab0 b2b6b9b2b6b7 c7b19ac7b19a b8ac9cb8ac9c abacaeabacae b0a59fb0a59f b3a48fb2a38e a8a5a0a8a49f 96887d96887d 817a70817a70 474b4e474b4e 494237423b30 030406030406 9b9e719b9e71 f1eee8efece5 ecebe6eae9e4 eae8dce9e7db e8e5dee6e4dd e1e0e1d9d9da e6ddd4e3dbd2 eaddcde9dccc ded0c4d7c7bb e7cdb4e1c8ae e0cbb5ddc7b0 cec9c3c6c1bb d4c3a9cdbca2 d6bfa6d0b99f cab99dc6b599 c3af95bca88e afb0aaa0a19b c8a888c4a382 b4a191ad9a8a b69f6fb49d6d c29d6bba9260 b69e86ae967f ab9d82a6987d ac937aa48b71 a79382a08c7b af9274a38566 a9927ea08974 9b9490837c77 ad937aa0866c af8a69a67f5d a589609f835b a28774937966 a6845e9f7d58 a0866b977d63 aa7446a0693d 97765c8c6b52 9e70508c5d40 917253856749 7a7067756b62 9a6545905b3d 86694f775c44 8466457f6141 72696070675d 7d6352715646 83624f7f5f4c 875a3a7e5233 6b5b4169593f 72593b6e5537 605b59585351 785536704e31 6c5640644e39 69584365533f 6d503f654939 724f356c4a32 8b422a813923 584e48554b45 6d46295d3820 4d443d3f3731 51361b4e3318 52321c4e2f1b 4b3225432b1e 3b343137322e 3d2c1f362518 3d291a332113 3423152f1e11 262626242424 261a101d140d 0d08060b0704 eedecee1d1c1 e5dccbe4dbca d8d7d2d3d2cd dbd6c3dbd6c3 d9d5c5cac6b3 d8d3c5d8d2c4 dfd2c8ddd0c6 d3cfc4d2cec3 bbb4a2b2ab99 b6a99bb3a698 9b9390958d8a a289739e856f 928273908071 4c4b48444340 4c484248423c 453f413f393b fffffdfffffc ffffffffffff e1d8c7e1d8c7 d2baa0d2baa0 bfa888bfa888 ba9f82ba9f82 ae9286ae9186 584f4a584f4a 30262e30262e 321e20321e20 15161c101116 080a09080a09 0f11100f1110 bd2226bd2226 6795a26795a2 393c65393c65 2b81922b8192 889f83889f83 ca8a4cc28245 a88671906e5a 2420181b1710 3614032c0c01 36130b260a04 f6daa4f4d6a0 dcd1bfdacfbd bf9b7abc9878 89888b848485 9d773a977238 4a3a2a453526 5735234e2d1b 413a33382f28 33394013181e'.split(' ');
+
+const kn=[
+['plain',6,'Corpus White 1-001J,Vanilla 1-008J,Moonstone 1-007J,Beige 1-184J,Sedef 1-731J,Champagne 1-670I,Mink 1-354J,Sandstone 1-213J,Foggy Grey 1-676I,Opera Grey 1-671I,Dafne 1-040J,Clay 1-669I,Cashmere 1-505J,Metallic Grey 1-014J,Bony 1-730J,Almond 1-727J,Ash Grey 1-218J,Cappuccino 1-185J,Latte 1-649J,Light Grey 1-013J,Granie 1-217J,Caramel Galaxy 1-487L,Luna 1-216J,Bronze 2-638J,Taupe 1-675I,Anthracite 1-214J,Brown Galaxy 1-493J,Black 1-015J,London Fog 1-679I'],
+['wood',8,'Bianco 1-005J,Cloud Ash 1-673I,Monet 1-717L,Corpus White wooden texture 1-716J,Albatros 1-006J,Ibiza 1-002J,White Elm 1-672I,Capri 1-017J,Carmen 1-312J,Acacia 1-030L,Paradise 1-215J,Cream Ela 1-678I,White Plum 1-018J,Gaudi 1-718L,Delicate Elm 1-674I,Acapulco 1-029J,Yenice Oak 1-507J,Etna 1-160J,Natural Legna 1-725L,Rivoli 1-048J,Light Sonoma 1-031J,Cortado 1-496J,Samara 1-022L,Cordoba 1-039J,Garden Oak 1-026J,Calipso 1-659J,San Marino 1-019J,Alaska 1-035J,Cadiz 1-046J,Klimt 1-719L,Malta 1-036J,Tortana 1-661J,Mercury 1-038L,Petra 1-043J,Cadorna 1-025J,Sogut 1-023J,Pera 1-045J,Alpine 1-042J,Teak 1-526J,Belmonte 1-049L,Miro 1-722L,Anthracite Oak 1-488J,Odesa 1-021L,Milas 1-033J,Nevada 1-024J,Moka Legna 1-726L,Cona 1-494J,Quicksilver 1-666I,Stelvio Walnut 1-680I,Rubens 1-720L,Armada 1-355J,Matisse 1-721L,Massa 1-047J,Napoleon Cherry 1-500J,Rembrandt 1-723L,Baroque 1-037J,Cambridge 1-016J,Caffe Legna 1-724L,Canaletto Walnut 1-668I,Metalic Walnut 1-020J,Wenge 1-305J,Gold West 1-683J,Latin Walnut 1-525J,Tonale Walnut 1-677I,Treviso 1-356J,Argos 1-662J,Aral 1-732L'],
+['stone',12,'Tivoli 1-665I,Beige Trend 1-003J,Yenisy 1-733L,Beige Linen 1-728J,Calcutta 1-062L,Sand Linen 1-729J,Spring 1-010J,Trend Grey 1-004J,Traverten 1-681J,Cotton Mink 1-009J,Bronx 1-663I,Vegas Beige 1-012J,Cotton Latte 1-011J,Aris Anthracite 2-061J,Oxide Steel 1-664I,Padova 2-028J'],
+['gloss',16,'HG Galaxy White 3-123G,ST Lacquer White 3-506G,HG Galaxy Cream 3-127G,HG ST Cream 3-498G,ST New Grey 3-199G,HG ST Mink 3-499G,HG Mink 3-354G,ST Storm Grey 3-200G,HG Anthracite 3-138G,Super Matt Mokka 3-187G,HG Galaxy Black 3-126G,ST Black 3-139G,Black 2-015B,HG Red 3-191G,ST Ocean Blue 3-057G,ST Blue 3-058G,HG Turquoise 3-060G,ST Mint 3-056G,HG Bamboo 3-055G,HG Imperial Walnut 3-196G,HG Metallic Elm 3-054G,HG Oregon Walnut 3-114G,HG Ebony 3-195G,HG Terra Latte 3-124G,HG Cream Combo 3-053G,Brush Bronze 3-202G,ST Dark Oxidized Grey 3-050G,HG Brush Gold 3-198G,HG Dark Honey Mist 3-351G,HG Terra Brown 3-120G,ST Oxide Modern 3-051G,HG Black Pearl 3-052G']];
+const suf={J:'-T18-C-J-1',L:'-T18-C-L-1',I:'-T18-C-L-27',G:'-T18-M-M-1',B:'-T18-M2-L-1'};
+const book='https://heyzine.com/flip-book/5912210cb6.html#page/';
+const boards=[];let n=0;
+const even=p=>p-(p%2);
+for(const [k,pg,s] of kn)s.split(',').forEach((t,i)=>{
+ const m=t.match(/^(.*) (\d-\d+)(\w)$/),c=kc[n++];
+ let p=k==='plain'?(i<16?6:7):k==='wood'?8+(i>>4):k==='stone'?(i<8?12:13):i<16?16:i<23?17:18;
+ boards.push({id:'k'+m[2]+m[3],b:'K',k,look:k==='gloss'?(i>17&&i<23?'wood':'plain'):k,name:m[1],code:m[2]+suf[m[3]],c,url:book+even(p)});
+});
+/* Closet World: kind|name|code|slug|colours */
+`w|Gladstone Oak|W566-1|glad-stone-oak-w566-1|a8a9a19c9d95
+w|Sand Oak Brown|W566-240705TH2|sand-oak-brown-cw-037|5d55524e4949
+w|Sand Oak Beige|W566-240705TH1|sand-oak-beige-cw-036|a89a8f9b8e84
+w|Sand Oak White|W566-240705TH3|sand-oak-white-cw-038|babbb5b4b5af
+w|Santorini Pine|W732-3|santorini-pine|ac96869c8777
+w|Livingston Oak|N21053|livingston-oak|b8ac96b4a68d
+w|Khalifa Oak|W759-4|khalifa-oak|b5b09baaa48e
+w|Kalawao Oak Light|N21158|kalawao-oak-light|a4a39d9d9c96
+w|Kalawao Oak Dark|N21158-3|kalawao-oak-dark|b6a59baa988f
+w|American Walnut|W546|american-walnut|b97c5da87158
+w|White Wood|CW-007|white-wood-cw-007|b8bec4b3b9bf
+w|White Halifax Oak|W773-6|white-khalifa-oak-w773-6|b3b4afa5a7a2
+s|White Concrete|CW-031|white-concrete-cw-031|babebdb6bab8
+w|Wash Oak|CW-005|wash-oak-cw-005|b7b3aaadaba4
+w|Trend Maple|CW-009|trend-maple-cw-009|bebfbab6b6b1
+s|Textile Beige|N21548-5|textile-beige-n21548-5|a7a4a09f9b98
+s|Tabo Slate|W763-4|tabo-slate-w763-4|b0b1b1a3a4a5
+w|Sawyer Oak|N21050-240518TH|sawyer-oak-n21050-240518th|b8bbb9b3b5b3
+w|Sanremo Oak|W574-6|sanremo-oak-w574-6|bbbdb9b0b2ae
+w|Rustic White|CW-030|rustic-white-cw-030|b8b8b6afada7
+w|Lyon Walnut|W452-14|oiled-walnut-w251-1|693f2c532d1c
+w|Newcastle Oak|N21151|newcastle-oak-n21151|aaa4a19e9794
+w|New Grey|CW-025|new-grey-cw-025|908f8d868582
+w|Nature Halifax Oak|W773-2|nature-halifax-oak-w773-2|beaa8ab7a281
+w|Mountain Elm|W818-8|mountain-elm-w818-8|46342639281e
+w|Modern Walnut|CW-011|modern-walnut-cw-011|9465517e5240
+w|Metropolitan|H9235|metropolitan-h9235|ababa7999792
+w|Maple Sund|CW-023|maple-sund-cw-023|c5c1bcc0bbb5
+w|Loire Ash|W838-2|loire-ash-w838-2|ad8656987348
+w|Light Sonomo|W793-4|light-sonomo-w793-4|bba894b29e89
+w|Light Kodiva|CW-016|light-kodiva-cw-016|acaeac9fa19e
+w|Light Gold Oak|N21554-1|light-gold-oak-n21554-1|b4b0aaa9a49d
+w|Hugo Grey|CW-040|hugo-grey-cw-040|a3a19d95938e
+w|Hugo Beige|CW-039|hugo-beige-cw-039|bab2aab1a69f
+w|Elegant Walnut|H00395-230707TH|elegant-walnut-9001nt-cw-017|513b2c4a3526
+w|Dark Zebrano|CW-010|dark-zebrano-cw-010|77585260413a
+w|Dark Sonomo|W793-7|dark-sonomo-cw-022|a79c93988d85
+w|Dark Kodiva|H6438|dark-kodiva-h6438|8483806e6d6a
+s|Cotton Grey|N21193-1|cotton-grey-n21193-1|c4c5bfc0c0bb
+s|Cotton Beige|N21093-240326TH|cotton-beige-n21093-240326th|c7c2b5c4bfb1
+w|Brown Oak|H3133|brown-oak-h3133|988d80827a70
+s|Bianco Light|W241-230707TH|bianco-light-cw-020|c3c5c2bdbeb9
+s|Bianco Dark|001 ISK|bianco-dark-001-isk|c7c8c8c1c1bf
+s|Beige Concrete|N21470-230707TH2|beige-concrete-cw-032|b8b8b2b2b2ab
+w|Anchor Ash|N21149-240326TH|anchor-ash-cw-034|bec1c0babdba
+w|Dark Cherry|CW-027|dark-cherry-cw-027|bc5721b44a0c
+w|Harvest Cherry|W261-3A|harvest-cherry|9e6d4a966544
+w|Beech|CW-033|beech-cw-033|ca9564bf8852
+u|Cobalt|PS099-240314TH|cobalt-ps099-240314th-88f863|79726a79726a
+u|White|CW-001|white-cw-001|ecf0efecf0ef
+u|White Texture|CW-001|white-texture-cw-001|cbcfcfc8cbca
+u|Vision|PS045-231220TH|vision-ps045-231220th|7b7569777165
+u|Tartora|PS109-240326TH|tartora-ps109-240326th|877668806f61
+u|Sand Grey|SC00137|sand-grey-sc00137|c3c2bcbdbcb7
+u|Sand Beige|PS057-231220TH|sand-beige-ps057-231220th|e8d5c4e7d4c3
+u|Off White|CW-002|off-white-cw-002|fcf5e3fbf5e3
+u|Gris Calido|PS095-240314TH|gris-calido-ps095-240314th|bba594bba491
+u|Cool Grey|PS051-231220TH|cool-grey-ps051-231220th|a8a9a7a0a19e
+u|Brown|PS053-231220TH|brown-ps053-231220th|685b52685b52`.split('\n').forEach(l=>{const [t,name,code,slug,c]=l.split('|'),k={w:'wood',s:'stone',u:'plain'}[t];
+ const uni=t==='u';boards.push({id:'c'+slug,b:'C',k,look:k,name,code,c,url:'https://www.closetworldfactory.com/portfolio-collections/'+(uni?'uni-color/':'wood-color/')+slug})});
+/* Starwood: name|number and surface|id|colours */
+const sStone=' 143 83 74 73 24 23 20 19 11 2 77 76 22 21 18 3 103 102 101 15 13 ',sWood=' 144 141 138 137 136 135 109 108 107 106 105 104 100 99 97 85 84 82 81 80 78 75 72 71 70 69 68 61 60 59 58 57 56 55 39 38 37 36 35 34 33 32 31 30 29 28 17 10 9 8 7 6 1 ';
+`Umut|12 GÖLGE|144|4d3d2c423322
+Sofra|13 DÜZ|143|ebe3dae3d9ce
+Rüzgar|15 DÜZ-PARLAK|142|bfb2acbfb2ac
+Mühür|14 DERİN|141|38271a312014
+Koza|70 DÜZ-PARLAK|140|ddd4cbddd4cb
+Havan|16 DÜZ|139|7f73657f7365
+Ahenk|23 GÖLGE|138|695d4562563e
+Avustralya|332 SENKRON|137|5a493d534337
+Amerika|329 SENKRON|136|443b363c322f
+Asya|328 SENKRON|135|a1917e938472
+Lake Gri|159 SENKRON-DÜZ-PARLAK|133|76736c76736c
+Dolunay|161 SENKRON|132|c6bdb6c6bdb6
+İpek Siyah|160 SENKRON-NATUREL|131|555354555354
+Topaz|104 GÖLGE|130|cecabececabe
+Lületaşı|108 GÖLGE|129|fdf6e4fdf6e4
+Pomza|105 GÖLGE|128|c6bdb6c6bdb6
+Gümüş|111 GÖLGE|127|d0d4d5d0d4d5
+Kobalt|110 GÖLGE|126|77726c77726c
+Kuvars|107 GÖLGE|125|9f9b909f9b90
+Karbeyaz|66 DÜZ-PARLAK|124|ecf2f0ecf2f0
+Kırmızı|56 DÜZ|123|ab2f31ab2f31
+Kumsal|40 DÜZ-GÖLGE-PARLAK-SENKRON|122|cdc1b5cdc1b5
+Atlas|44 DÜZ-GÖLGE-SENKRON-PARLAK|121|9d93899d9389
+Kumtaşı|139 DÜZ-NATUREL-PARLAK|120|cecabececabe
+Vizon Bej|170 DÜZ-PARLAK|118|ece2d9ece2d9
+Metalik Ekru|21 PARLAK|116|e6dfd9e6dfd9
+Metalik Rouge|49 PARLAK|115|cdbaa9cdbaa9
+Metalik İnci|19 PARLAK|113|eae1d0eae1d0
+Elvira Bej|58 PARLAK|111|ebe7deebe7de
+Aytaşı|138 DÜZ-PARLAK-WOOD-SENKRON|110|fcf5e3fcf5e3
+Sümela|83 NATUREL|109|a1805f916f52
+Sandık|290 DERİN|108|4b2d1a371d0d
+İyonya|309 WOOD|107|3f2a1f352219
+Kalemişi|182 KEPİ|106|a2866a937559
+Pekin|144 KEPİ|105|b39172a68364
+Ebru|181 KEPİ|104|d8ac82cc9f76
+Vizon Kumaş|62 TEKSTİL|103|c0b5adbbb0a8
+Oya|286 TEKSTİL|102|d0bfa3cdbca0
+Bohça|285 TEKSTİL|101|bdafa6b6a89e
+Antik Light|52 DERİN|100|a78b76967a67
+Batum Venge|28 DERİN|99|23150c201209
+Yaprak|325 GÖLGE|98|736b54736b54
+Safir Meşe|102 FREZE|97|c7a880be9d75
+Deniz Yıldızı|121 DİNAMİK|96|653e15653e15
+İnci|120 DİNAMİK|95|b8a690b8a690
+Siyah|2 PARLAK-SENKRON-BUTE|87|413f40413f40
+Bej|7 PARLAK-BUTE|86|eae1d2eae1d2
+İstanbul|103 DÜZ|85|765940674c34
+Lizbon|143 KEPİ|84|c2bdb3b9b5aa
+Minyatür|180 WOOD|82|8b5e42744935
+Açık Hareli Ceviz|53 BUTE|81|876e56735b43
+Hareli Ceviz|72 BUTE|80|6044324f3628
+Sonomo|17 SÜPERMAT|78|c3a68fb69882
+İyon|48 DÜZ|77|665a505f5349
+Dor|47 DÜZ|76|c9c5b9bfb9ab
+Avustralya Ceviz|69 DERİN|75|5c381f50301b
+Bendir|300 PARLAK|74|2d2e3027292a
+Balaban|317 GÖLGE|72|655e55565046
+Dünya|331 SENKRON|71|a789669e805e
+Antartika|330 SENKRON|70|6b5d5464564d
+Avrupa|326 SENKRON|69|79624d6a5645
+Afrika|327 SENKRON|68|a4835f967654
+Hat|314 DERİN|61|765237593d2a
+Rahle|291 DERİN|60|6a482f593b25
+Zambak|318 DERİN|59|4b33223c2617
+Tesbih|282 DERİN|58|9f7b5a826348
+Kemençe|294 DERİN|57|a2826483614a
+Ud|297 DERİN|56|94704b825d3a
+Tuşpa|308 DERİN|55|322a242e2823
+Gri 3414|11 BUTE|53|bebbb2bebbb2
+Metalik Krom|97 PARLAK|46|d0d4d5d0d4d5
+Metalik Füme|95 PARLAK|45|3d41443d4144
+Metalik Nehirkumu|94 DÜZ-PARLAK|44|9e9a919e9a91
+Antrasit Gri|275 NATUREL|41|2a2c2b2a2c2b
+Çapa|18 DÜZ|40|a78c6fa78c6f
+Floransa|137 SÜPERMAT|39|bca89dac968c
+Sepet|293 DERİN|38|a88a6e9d8064
+Asur|112 GÖLGE|37|5c3d2c492e21
+Sofya|147 KEPİ|36|c1a58fb79982
+Hitit|306 KEPİ|35|816950745e47
+Lidya|301 KEPİ|34|6b4c354d321f
+Kelebek|324 GÖLGE|33|bc9d82aa8b71
+Kaplan|321 GÖLGE|32|684e3c533c30
+Lotus|319 KEPİ|31|835f4b785442
+Deniz Feneri|63 GÖLGE|30|bab09dafa491
+Rıhtım|22 GÖLGE|29|926f517f5d43
+Korint|29 GÖLGE|28|4a34233f2a19
+Kartal|323 DİNAMİK|24|403c3936312f
+Papatya|322 DİNAMİK|23|887c7a807472
+Falez|64 DİNAMİK|22|92847b86786f
+Toga|65 DİNAMİK|21|977b58927553
+Traverten|46 DİNAMİK|20|cec1acc1b59f
+Mola|190 DÜZ|19|cdcac3c0bbb2
+İz|192 DÜZ|18|554234533f32
+Keşif|193 DERİN|17|6d5739624d2f
+Kılavuz|195 DÜZ-PARLAK|16|94948a94948a
+Anı|187 KEPİ|15|d5cdc4cbc3ba
+Gezgin|194 DÜZ-PARLAK|14|c4bdabc4bdab
+Öykü|186 KEPİ|13|b1a79eaca199
+Sefer|191 DÜZ|11|d9d4d8cec9cd
+Ufuk|185 KEPİ|10|c8ad94c0a58a
+Zirve|184 DERİN|9|a17c5394704a
+Pusula|189 GÖLGE|8|e5cbb3dec4ac
+Rota|188 GÖLGE|7|a98c6ba18463
+Leopar|68 SÜPERMAT|6|a3988c93897d
+Opal|67 DÜZ-DİNAMİK|3|c6b5a6c3b1a1
+Zeybek|9 DÜZ|2|e5e0d6ddd7cb
+Beyrut|61 GÖLGE|1|9d8f78978972`.split('\n').forEach(l=>{const [name,code,id,c]=l.split('|'),k=sWood.includes(' '+id+' ')?'wood':sStone.includes(' '+id+' ')?'stone':'plain';
+ boards.push({id:'s'+id,b:'S',k,look:k,name,code,c,url:'https://www.starwood.com.tr/detay.php?PageName=dekorlar'})});
+
+const simple=(p,look,a)=>a.map(([en,ar,c,code])=>({id:p+en,name:en,ar,code:code||'',c:c.length===6?c+c:c,look}));
+const tops=simple('t','stone',[['White quartz, plain','كوارتز أبيض سادة','f1f0ec'],['White quartz, veined','كوارتز أبيض معرّق','eeedeaaeb0b2'],['Beige quartz','كوارتز بيج','d9cbb6cdbea7'],['Grey quartz','كوارتز رمادي','a5a5a38f8f8d'],['White marble','رخام أبيض','ebebe89a9da1'],['Grey granite','غرانيت رمادي','8a8a88656563'],['Brown granite','غرانيت بني','5d463833241b'],['Black granite','غرانيت أسود','20202138383a']]);
+const woods=simple('w','wood',[['Red oak','سنديان أحمر','c39a72ab7f58'],['White oak','سنديان أبيض','c9ad84b3946a'],['Ash','دردار','dcc7a4c7ac83'],['Beech','زان','d6ad84c89a70'],['Burma teak','تيك بورما','a8743f8b5a2c'],['Meranti','ميرانتي','a4664a8c5239'],['Dabema','دابيما','b9935fa17c4b'],['White wood','خشب أبيض (سويد)','e6d2aad5bb8b']]);
+const ral=simple('r','plain',[['Clear varnish','ورنيش شفاف','','none'],['Pure white','أبيض نقي','f1ece1','RAL 9010'],['Cream','كريمي','e9e0d2','RAL 9001'],['Oyster white','أبيض صدفي','e3d9c6','RAL 1013'],['Light ivory','عاجي فاتح','e6d2b5','RAL 1015'],['Light grey','رمادي فاتح','c5c7c4','RAL 7035'],['Anthracite grey','رمادي أنتراسيت','383e42','RAL 7016'],['Jet black','أسود','0e0e10','RAL 9005'],['Chocolate brown','بني شوكولا','442f29','RAL 8017'],['Sepia brown','بني داكن','4a3526','RAL 8014'],['Olive green','أخضر زيتي','50533c','RAL 6003'],['Pale green','أخضر فاتح','8a9977','RAL 6021'],['Pigeon blue','أزرق رمادي','637d96','RAL 5014'],['Steel blue','أزرق داكن','1a2b3c','RAL 5011'],['Wine red','أحمر خمري','59191f','RAL 3005']]);
+ral[0].code='';
+ral.slice(1).forEach(r=>r.url='https://www.nehmeh.com/services/online-tools/ral-color-chart/');
+const fin={GM:['Gold','ذهبي','c9a24a'],RGM:['Rose gold','ذهبي وردي','c98a6a'],C:['Chrome','كروم','a9aeb1'],B:['Black','أسود','1b1b1c'],BR:['Brown','بني','4b3b30'],A:['Anthracite','أنتراسيت','3a4247'],AB:['Antique bronze','برونز قديم','6e5a3c'],GB:['Matt gold','ذهبي مطفي','b89c56'],BC:['Brushed chrome','كروم مبروش','9b9ea0'],CB:['Satin chrome','كروم ساتان','a0a2a3'],CM:['Matt chrome','كروم مطفي','96999b'],MC:['Matt chrome','كروم مطفي','96999b'],SB:['Satin nickel','نيكل ساتان','a39f97'],CS:['Chrome and satin','كروم وساتان','a9aeb1'],GW:['Gold and white','ذهبي وأبيض','c9a24a'],MW:['Matt white','أبيض مطفي','ecebe7'],RG:['Rose gold','ذهبي وردي','c07a62'],G:['Gold','ذهبي','c9a24a'],S:['Silver','فضي','b4b6b8'],SP:['Silver','فضي','b4b6b8'],GA:['Antique gold','ذهبي قديم','a8842f'],AC:['Antique copper','نحاسي قديم','8a5a3c']};
+const hb='https://heyzine.com/flip-book/93f4cf7efd.html#page/';
+const ser=x=>x.pre==='DH'?'':'EMS-';
+const mk=(pre,s)=>s.split(';').map(t=>{const [name,num,f,shape,p]=t.split('|');return{id:pre+name,name,num,f:f.split(','),shape,pre,url:hb+p}});
+const handles=mk('FH','Mantar|001|C,GM,RGM,B,BR,A|knob|8;Prag|002|GM,RGM,C|half|8;Lotus|003|GM,RGM,B|half|8;Costa|005|GM,B,C|dia|8;Shell|006|GM,A|dia|8;Juliet|007|GM,BR|bar|10;Sirus|008|GM,C|bar|10;Pandora|009|GM,C|edge|10;Sydney|011|GM,B|edge|10;Financial|013|GM|half|10;Flow|014|B|sq|12;Etna|016|GM,B|edge|12;Line Mini Alfa|017|GM,B|knob|12;Rozita|019|GM,C|edge|12;Lungo|020|GM,RGM|bar|12;Petra|023|GM,C|bar|14;Pescara|024|GM|bar|14;Halka|025|GM,BR,C|ring|14;Angel|026|GM,RGM|ring|14;Roza|027|GM,RGM|edge|14;Stella|028|RGM,BR|ring|14;City|029|GM,C|bar|14');
+const legs=mk('FL','Panama|001|GM,C|leg|4;Havana|003|GM,C|leg|4;Efes|004|GM,C,B|leg|4;Lara|006|GM,C,B|leg|4;Belek|008|GM,C,B|leg|4;Bone|010|GM,C|leg|4;Vazo|013|GM,RGM,C|leg|6');
+const db='https://heyzine.com/flip-book/865b450322.html#page/';
+const doorH='Nola|CEBI-001|AB,B,GM|5;Dena|CEBI-002|GM,B,C|5;Joon|CEBI-003|A,GB|5;Vito|CEBI-004|GM,C,B|6;Luxe|CEBI-005|GM|6;Aria|CEBI-006|C,BC|6;Toro|CEBI-007|C,B,BC|7;Aida|CEBI-009|GB,BC|7;Piraeus|CEBI-010|C,A,BC|7;Flat|CEBI-012|A|8;Root|CEBI-014|A,B|8;Casta|CEBI-015|B,A|9;Horus|FRS-003|MW,CB|10;City|FRS-004|GM,CM|10;Lexi|FRS-005|B|11;Eos|FRS-007|CB|11;Moon|FRS-008|RG,C,CB|11;Slope|OZN-001|B,A,C|13;City pill|OZN-002|GM,C,A|13;Duo|OZN-003|GW,CS,CB|13;Posh|OZN-004|A,CB,CS|13;Zen|OZN-005|A,C|14;Round|OZN-006|CB|14;Oz|OZN-007|C|14;Minimal|OZN-008|GB,A,MC|14;Prizma|OZN-009|GB,SB,MC|15;Punch|OZN-010|SB|15;Erva|OZN-012|AB,B|16;Natura|OZN-013|C|16;Esta|OZN-015|SB|16;Exeo|OZN-016|C|17;Pena|OZN-018|GB|17;Meli|OZN-020|MC|17;Ibiza|OZN-021|GM,C|18;Ibiza plate|OZN-022|AB,C,GM|17;Karo|OZN-027|C|19;WNZ 001|WNZ-001|B,S|20;WNZ 002|WNZ-002|AB,G|20;Pegaso|FRS-022|GM,C|24;Regina|FRS-010|AB,GM|22;Rania|FRS-017|AB,GM|23;Rania 018|FRS-018|AB,GM|23;Siena|FRS-019|AB|23;Siena 020|FRS-020|AB|23;Siracusa|FRS-011|AB|22;Siracusa 012|FRS-012|AB|22;Samantha|FRS-013|GM,AB|22;Samantha 014|FRS-014|GM|22;Daisy|FRS-015|AB,GM|22;Daisy 016|FRS-016|AB|22;Gemma|FRS-023|AB|24;Gemma 024|FRS-024|AB|24;Gemma 025|FRS-025|SP|24;Gemma 026|FRS-026|SP|24;Jade|FRS-027|SP|24;Jade 028|FRS-028|GA|24;Jade 029|FRS-029|GM|24;Jade 030|FRS-030|AB,GM|24;Jumana|FRS-031|AB|24;Jumana 032|FRS-032|AB,GM|24;Crystal|FRS-037|AB|26;Crystal 038|FRS-038|GA|26;Aquamarine|FRS-039|AB|26;Aquamarine 040|FRS-040|AB|26;Tuna|OZN-023|C,AB,GM|27;Tuna plate|OZN-024|GM,C,AB|27;Imza|OZN-017|AB|28;Sinan|OZN-025|GM|28;WNZ 003|WNZ-003|AC,AB|29;WNZ 04|WNZ-04|AB|29;WNZ 05|WNZ-05|AB|29'.split(';').map(q=>{const [name,num,f,p]=q.split('|');return{id:'DH'+num,name,num,f:f.split(','),shape:'lever',pre:'DH',url:db+p}});
+const fb='https://heyzine.com/flip-book/339f88a1d9.html#page/';
+const fits=(a)=>a.map(([code,name,ar,en,ard,p])=>({id:'f'+code,code,name,ar,d:en,dar:ard,url:fb+p}));
+const kf=fits([['KTCHN-HGD-001','Magic corner, Show Hand','زاوية سحرية Show Hand','Shelves that slide out of a blind corner. Cabinet 800 mm or wider.','رفوف بتطلع من الزاوية المسكّرة. خزانة ٨٠٠ مم وأكثر.',6],['KTCHN-HGD-002','Swing corner trays 3.0','صواني زاوية دوّارة','Two swivel trays for a corner cabinet, 900 mm or wider.','صينيتين بيدوروا لخزانة الزاوية، ٩٠٠ مم وأكثر.',8],['KTCHN-HGD-003','Magic corner, Shearer','زاوية سحرية Shearer','Pull-out corner baskets with soft close, 900 mm or wider.','سلال زاوية سحب بتسكير ناعم، ٩٠٠ مم وأكثر.',10],['KTCHN-HGD-004','Turning pantry, Tourbillon','خزانة مونة دوّارة','Six turning trays in a tall unit, 600 mm.','٦ صواني بيدوروا بخزانة طويلة، ٦٠٠ مم.',12],['KTCHN-HGD-005','Swivel pull-out pantry','خزانة مونة سحب ودوران','Six layers that come out with the door, 600 mm.','٦ طوابق بيطلعوا مع الدرفة، ٦٠٠ مم.',14],['KTCHN-HGD-006','Narrow tall larder','خزانة مونة ضيّقة','Six slim layers for a 200 mm gap.','٦ رفوف رفيعة لفراغ ٢٠٠ مم.',16],['KTCHN-HGD-007','Oil and spice basket','سلة زيت وبهارات','Steel pull-out beside the hob, 400 mm.','سلة ستانلس سحب حدّ الغاز، ٤٠٠ مم.',18]]);
+const wf=fits([['WRDRB-HGD-003','Trousers rack','علّاقة بناطلين سحب','Soft-close pull-out, 600 or 900 mm.','سحب بتسكير ناعم، ٦٠٠ أو ٩٠٠ مم.',52],['WRDRB-HGD-004','Deep leather basket','سلة جلد عميقة','For folded clothes, 600 or 900 mm.','للتياب المطوية، ٦٠٠ أو ٩٠٠ مم.',52],['WRDRB-HGD-005','Beauty storage box','جارور مكياج وإكسسوار','Divided drawer, 600 or 900 mm.','جارور مقسّم، ٦٠٠ أو ٩٠٠ مم.',52],['WRDRB-HGD-006','Turning shoe rack','رف أحذية دوّار','Ten layers, turns all the way round.','١٠ طوابق وبيدور دورة كاملة.',52],['WRDRB-HGD-007','Clothes lift','رافعة تعليق تياب','Pulls a high rail down to you, 900 to 1100 mm.','بتنزّل العلّاقة العالية لعندك، ٩٠٠ لـ ١١٠٠ مم.',54],['WRDRB-HGD-009','Double trousers rack','علّاقة بناطلين مزدوجة','Hangs from the top, 800 mm.','بتتركّب من فوق، ٨٠٠ مم.',54]]);
+
+/* ---------- words ---------- */
+const T={en:{title:'Choose your colours',sub:'Tap a colour and see it on the drawing.',lang:'العربية',yours:'Your choices',warn:'Screen colours are close, not exact. Look at a real sample before ordering, and ask about stock.',who:'Your name',note:'Anything to add?',wa:'Send by WhatsApp',copy:'Copy the list',clear:'Start again',review:'See my list',chosen:'chosen',none:'Nothing chosen yet. Tap a colour above.',more:'Show more',remove:'Remove',copied:'Copied. Paste it in a message.',nocopy:'Could not copy. Use the WhatsApp button.',photo:'See the real photo',tap:'Tap a colour below',find:'Search a name or code',nothing:'No colour matches. Clear the search or choose another filter.',nocode:'no code, choose at the shop',hello:'My choices',
+ kitchen:'Kitchen',wardrobe:'Wardrobe',door:'Room door',table:'Table',front:'Main doors',second:'Second colour',inside:'Inside',top:'Worktop',handle:'Handles',fit:'Inside fittings',wood:'Solid wood',paint:'Paint or varnish',legs:'Metal legs',lever:'Door handle',
+ K:'Kastamonu',C:'Closet World',S:'Starwood',allk:'All types',woodk:'Wood look',plaink:'Plain colours',stonek:'Stone and fabric',glossk:'Gloss and soft touch',
+ nK:'Turkish and Italian boards supplied in Doha.',nC:'Boards made in Doha.',nS:'Turkish boards. Ask before choosing: supply in Doha is not confirmed.',ntop:'Pick the type here. The exact slab is chosen at the stone shop.',nwood:'Sold in Doha as solid timber. Real wood varies from piece to piece.',npaint:'Leave the wood natural with varnish, or paint it a RAL colour.',nhandle:'Tap a round colour to choose the handle in that finish.',nlegs:'Tap a round colour to choose the leg in that finish.',nlever:'Tap a round colour to choose the handle in that colour.',nfit:'Choose as many as you like.',nsecond:'For the upper or tall units. Skip it to keep one colour.'},
+ar:{title:'اختار ألوانك',sub:'المس اللون وشوفه فوراً على الرسمة.',lang:'English',yours:'اختياراتك',warn:'ألوان الشاشة قريبة مش مطابقة. شوف عيّنة حقيقية قبل الطلب، واسأل إذا متوفّر.',who:'اسمك',note:'بدك تزيد شي؟',wa:'ابعت عالواتساب',copy:'انسخ اللائحة',clear:'ابدأ من جديد',review:'شوف اللائحة',chosen:'اختيار',none:'بعد ما اخترت شي. المس لون فوق.',more:'فرجيني أكثر',remove:'شيل',copied:'انتسخت. الصقها برسالة.',nocopy:'ما انتسخت. استعمل زر الواتساب.',photo:'شوف الصورة الحقيقية',tap:'المس لون من تحت',find:'فتّش عن اسم أو كود',nothing:'ما في لون هيك. امسح البحث أو غيّر الفلتر.',nocode:'بلا كود، بيتنقّى من المحل',hello:'اختياراتي',
+ kitchen:'مطبخ',wardrobe:'خزانة',door:'باب غرفة',table:'طاولة',front:'الدرف الأساسية',second:'لون تاني',inside:'من جوّا',top:'المجلى',handle:'المسكات',fit:'إكسسوار داخلي',wood:'خشب طبيعي',paint:'دهان أو ورنيش',legs:'أرجل معدن',lever:'مسكة الباب',
+ K:'Kastamonu',C:'Closet World',S:'Starwood',allk:'كل الأنواع',woodk:'شكل خشب',plaink:'ألوان سادة',stonek:'حجر وقماش',glossk:'لمّاع وناعم',
+ nK:'ألواح تركية وإيطالية متوفّرة عبر مورّد بالدوحة.',nC:'ألواح مصنوعة بالدوحة.',nS:'ألواح تركية. اسأل قبل ما تختار: مش مؤكّد إنها متوفّرة بالدوحة.',ntop:'اختار النوع هون. اللوح نفسه بيتنقّى من محل الرخام.',nwood:'خشب طبيعي بينباع بالدوحة. اللون بيختلف من قطعة لقطعة.',npaint:'خلّي الخشب طبيعي مع ورنيش، أو ادهنه بلون RAL.',nhandle:'المس الدائرة الملوّنة لتختار المسكة بهاللون.',nlegs:'المس الدائرة الملوّنة لتختار الرجل بهاللون.',nlever:'المس الدائرة الملوّنة لتختار المسكة بهاللون.',nfit:'فيك تختار قد ما بدك.',nsecond:'للخزائن العليا أو الطويلة. اتركه إذا بدك لون واحد.'}};
+const pieces={kitchen:['front','second','inside','top','handle','fit'],wardrobe:['front','second','inside','handle','fit'],door:['wood','paint','lever'],table:['wood','paint','legs']};
+const src=p=>p==='top'?tops:p==='wood'?woods:p==='paint'?ral:p==='lever'?doorH:p==='handle'?handles:p==='legs'?legs:p==='fit'?(S.piece==='kitchen'?kf:wf):boards;
+const isBoard=p=>['front','second','inside'].includes(p);
+
+/* ---------- state ---------- */
+const blank=()=>({lang:/^ar/.test(navigator.language||'')?'ar':'en',piece:'kitchen',part:'front',brand:'K',kind:'all',q:'',picks:{kitchen:{},wardrobe:{},door:{},table:{}},who:'',note:''});
+let S=blank(),shown=48;
+const save=()=>{try{localStorage.setItem('woodpick1',JSON.stringify(S))}catch(e){}window.claude?.hot?.snapshot?.(()=>S)};
+Object.assign(T.en,{home:'Back to the website',tel:'Your phone',area:'Area or city',size:'Rough size in cm, if you know it',dw:'Width',dh:'Height',dd:'Depth',wall:'Wall thickness',mail:'Send by email',nosite:'Contact details are not added yet, so WhatsApp will ask who to send to.',sent:'WhatsApp or your email app opens with the list written. Press send there.'});
+Object.assign(T.ar,{home:'رجوع للموقع',tel:'رقم تلفونك',area:'المنطقة أو المدينة',size:'قياس تقريبي بالسم، إذا بتعرفه',dw:'العرض',dh:'الارتفاع',dd:'العمق',wall:'سماكة الحيط',mail:'ابعت بالإيميل',nosite:'بيانات المحل بعد ما انحطّت، فالواتساب رح يسألك لمين تبعت.',sent:'بيفتح الواتساب أو الإيميل واللائحة مكتوبة. كبوس إرسال هونيك.'});
+const t=k=>T[S.lang][k];const DM=['dw','dh','dd'],dims=()=>(S.dims||{})[S.piece]||['','',''],dl=i=>i===2&&S.piece==='door'?t('wall'):t(DM[i]);
+const mine=()=>S.picks[S.piece];
+const item=(p,v)=>src(p).find(x=>x.id===(Array.isArray(v)?v[0]:v));
+const nm=x=>S.lang==='ar'&&x.ar?x.ar:x.name;
+const got=(p)=>{const v=mine()[p];if(!v)return null;const x=item(p,v);if(!x)return null;
+ if(x.f){const f=v[1];return{name:x.name+', '+fin[f][S.lang==='ar'?1:0],code:x.pre+'-'+f+'-'+ser(x)+x.num,c:fin[f][2]+fin[f][2],look:'plain',url:x.url,shape:x.shape}}
+ return{...x,name:nm(x)}};
+
+/* ---------- drawing ---------- */
+const SITE=window.SITE||{},BRAND=window.SITE?{}:/*BRAND*/{"name":"","phone":""}/*END BRAND*/;if(BRAND.name){const b=document.querySelector('#brand');b.hidden=false;b.textContent=BRAND.name+(BRAND.phone?' \u00b7 \u2066'+BRAND.phone+'\u2069':'')}
+/*SHAPES*/const M3=(()=>{
+ // Make-Catalog.ps1 copies this block into the client page
+const sub = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]], cr = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]], dt = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2], nm = a => { const l = Math.hypot(...a) || 1; return a.map(c => c / l); };
+const rgb = h => [1, 3, 5].map(i => parseInt(h.substr(i, 2), 16) / 255);
+const mixC = (a, b, t) => '#' + [1, 3, 5].map(i => Math.round(parseInt(a.substr(i, 2), 16) * (1 - t) + parseInt(b.substr(i, 2), 16) * t).toString(16).padStart(2, '0')).join('');
+
+// ---- shapes: each adds triangles (x, y, z, normal) to a list. x right, y into the furniture, z up ----
+const tri = (o, a, b, c, na, nb, nc) => { const n = na || nm(cr(sub(b, a), sub(c, a))); o.push(...a, ...n, ...b, ...(nb || n), ...c, ...(nc || n)); };
+const quad = (o, a, b, c, d) => { tri(o, a, b, c); tri(o, a, c, d); };
+const box = (o, x, y, z, w, d, h) => { const p = [0, 1, 2, 3, 4, 5, 6, 7].map(i => [x + (i & 1 ? w : 0), y + (i & 2 ? d : 0), z + (i & 4 ? h : 0)]); [[0, 1, 5, 4], [2, 3, 7, 6], [0, 2, 6, 4], [1, 3, 7, 5], [0, 1, 3, 2], [4, 5, 7, 6]].forEach(q => quad(o, ...q.map(i => p[i]))); };
+function rod(o, a, b, r0, r1 = r0, n = 14, open) { // round bar or cone from a to b
+  const d = nm(sub(b, a)), u = nm(cr(d, Math.abs(d[2]) < 0.9 ? [0, 0, 1] : [1, 0, 0])), v = cr(d, u), at = (c, r, i) => { const t = i / n * 2 * Math.PI, q = [0, 1, 2].map(k => u[k] * Math.cos(t) + v[k] * Math.sin(t)); return [c.map((x, k) => x + q[k] * r), q]; };
+  for (let i = 0; i < n; i++) { const [p, np] = at(a, r0, i), [q, nq] = at(a, r0, i + 1), [s, ns] = at(b, r1, i), [t, nt] = at(b, r1, i + 1); tri(o, p, q, t, np, nq, nt); tri(o, p, t, s, np, nt, ns); if (!open) { if (r0) tri(o, a, q, p); if (r1) tri(o, b, s, t); } }
+}
+const pipe = (o, pts, r, n) => { for (let i = 1; i < pts.length; i++) { rod(o, pts[i - 1], pts[i], r, r, n); if (i < pts.length - 1) ball(o, pts[i], r, 1, 1, 1, 8); } };
+function turnY(o, c, prof, n = 24, sx = 1) { // turned shape around the y axis, prof = [radius, y]
+  for (let i = 0; i < n; i++) for (let j = 1; j < prof.length; j++) {
+    const [r0, y0] = prof[j - 1], [r1, y1] = prof[j], l = Math.hypot(r1 - r0, y1 - y0) || 1, P = (r, y, t) => [c[0] + r * Math.cos(t) * sx, c[1] + y, c[2] + r * Math.sin(t)], N = t => [Math.cos(t) * (y1 - y0) / l, -(r1 - r0) / l, Math.sin(t) * (y1 - y0) / l], a = i / n * 6.28319, b = (i + 1) / n * 6.28319;
+    tri(o, P(r0, y0, a), P(r0, y0, b), P(r1, y1, b), N(a), N(b), N(b)); tri(o, P(r0, y0, a), P(r1, y1, b), P(r1, y1, a), N(a), N(b), N(a));
+  }
+}
+function ball(o, c, r, sx = 1, sy = 1, sz = 1, n = 14) {
+  const P = (i, j) => { const a = i / n * 6.28319, b = (j / (n / 2) - 0.5) * 3.14159, q = [Math.cos(b) * Math.cos(a), Math.cos(b) * Math.sin(a), Math.sin(b)]; return [[c[0] + q[0] * r * sx, c[1] + q[1] * r * sy, c[2] + q[2] * r * sz], nm([q[0] / sx, q[1] / sy, q[2] / sz])]; };
+  for (let i = 0; i < n; i++) for (let j = 0; j < n / 2; j++) { const [a, na] = P(i, j), [b, nb] = P(i + 1, j), [d, nd] = P(i + 1, j + 1), [e, ne] = P(i, j + 1); tri(o, a, b, d, na, nb, nd); tri(o, a, d, e, na, nd, ne); }
+}
+const arc = (o, c, R0, r, a0, a1, sx = 1, n = 28) => { const p = []; for (let i = 0; i <= n; i++) { const a = a0 + (a1 - a0) * i / n; p.push([c[0] + Math.cos(a) * R0 * sx, c[1], c[2] + Math.sin(a) * R0]); } for (let i = 1; i <= n; i++) rod(o, p[i - 1], p[i], r, r, 8, true); };
+const plate = (o, pts, y0, y1) => { const m = [0, 1].map(k => pts.reduce((s, p) => s + p[k], 0) / pts.length); pts.forEach((p, i) => { const q = pts[(i + 1) % pts.length]; tri(o, [m[0], y0, m[1]], [p[0], y0, p[1]], [q[0], y0, q[1]]); tri(o, [m[0], y1, m[1]], [p[0], y1, p[1]], [q[0], y1, q[1]]); quad(o, [p[0], y0, p[1]], [q[0], y0, q[1]], [q[0], y1, q[1]], [p[0], y1, p[1]]); }); };
+const oval = (w, h, n = 24, a0 = 0, a1 = 6.28319) => { const p = []; for (let i = 0; i <= n; i++) { const a = a0 + (a1 - a0) * i / n; p.push([Math.cos(a) * w, Math.sin(a) * h]); } return p; };
+
+// ---- handles, drawn upright around 0,0 on the face of the door; y is negative towards the room; s = +1 when the door's free edge is on the right ----
+// style: bar = upright on doors and level on drawers, spot = one point, lip = always level
+const HS = { '': ['bar', 170], '001': ['spot', 40], '002': ['bar', 170], '003': ['bar', 100], '005': ['spot', 80], '006': ['spot', 80], '007': ['bar', 200], '008': ['bar', 200], '009': ['lip', 160], '011': ['lip', 160], '013': ['bar', 130], '014': ['spot', 130], '016': ['lip', 170], '017': ['spot', 46], '019': ['lip', 190], '020': ['bar', 240], '023': ['bar', 210], '024': ['bar', 220], '025': ['spot', 110], '026': ['spot', 120], '027': ['spot', 110], '028': ['spot', 80], '029': ['bar', 280] };
+function handleMesh(num, s) {
+  const F = [], K = [], ribs = (o, x0, x1, z0, z1, y, n) => { for (let i = 0; i < n; i++) box(o, x0 + (x1 - x0) * i / n, y, z0, (x1 - x0) / n * 0.6, 2, z1 - z0); }, posts = (z, y) => [z, -z].forEach(q => rod(F, [0, 0, q], [0, y, q], 4.5));
+  switch (num) {
+    case '001': turnY(F, [0, 0, 0], [[9, 0], [8, -3], [6, -8], [7, -15], [17, -18], [19, -22], [16, -26], [9, -28.5], [0, -29]]); break;
+    case '002': box(F, -3, -16, -85, 6, 16, 170); [[F, -14, 34, -10], [K, 24, 30, -6]].forEach(([o, z, r, y]) => plate(o, oval(r, r, 20, -1.5708, 1.5708).map(p => [-s * p[0], p[1] + z]), y - 3, y)); for (let i = 0; i < 9; i++) box(K, s > 0 ? -28 + i * 3 : 2 + i * 3, -10, 4 + Math.abs(i - 4), 1.2, 1, 42 - 2 * Math.abs(i - 4)); break;
+    case '003': plate(F, oval(34, 48, 20, 1.5708, 4.71239).map(p => [s * (p[0] + 10), p[1]]), -20, 0); plate(K, oval(22, 34, 20, 1.5708, 4.71239).map(p => [s * (p[0] + 8), p[1]]), -21, -19); break;
+    case '005': plate(F, [[-38, 0], [0, -40], [38, 0], [0, 40]], -14, -8); box(F, -10, -8, -10, 20, 8, 20); for (let x = -34; x <= 34; x += 5) { const h = 38 - Math.abs(x) * 1.03; box(F, x - 1.3, -17, -h, 2.6, 3, 2 * h); } break;
+    case '006': plate(F, [[-38, 0], [0, -40], [38, 0], [0, 40]], -13, 0); for (let i = 1; i < 6; i++) arc(F, [0, -14, 36], 9 + i * 5, 1.4, 3.9, 5.5, 1, 10); for (let i = -4; i <= 4; i++) rod(F, [i * 2.2, -14, 6], [i * 6.6, -14, -34 + Math.abs(i) * 7], 1.6, 1.6, 6); break;
+    case '007': box(F, -9, -22, -100, 18, 5, 200); [-5, -1.5, 2, 5.5].forEach(x => box(F, x - 0.8, -24, -98, 1.6, 2, 196)); box(K, -9.5, -17, -100, 19, 17, 92); box(K, -9.5, -17, 40, 19, 17, 40); break;
+    case '008': rod(F, [0, -20, 14], [s * 4, -14, 100], 7, 2); rod(F, [0, -20, -14], [-s * 4, -14, -100], 8, 2); ball(K, [0, -16, 0], 17, 1, 0.9, 1); arc(F, [0, -20, 0], 17, 4, 0.6, 3.6); rod(F, [0, 0, 0], [0, -10, 0], 7); break;
+    case '009': { const a = [-80, -4, 0], b = [80, -4, 6], c = [38, -30, -6], d = [30, -4, -16]; tri(F, a, b, c); tri(F, a, c, d); tri(F, b, c, d); tri(F, a, [80, 0, 6], b); tri(F, a, b, d); } break;
+    case '011': quad(F, [-80, 0, 12], [80, 0, 12], [80, -24, -8], [-80, -24, -8]); quad(F, [-80, 0, 9], [80, 0, 9], [80, -24, -11], [-80, -24, -11]); quad(F, [-80, -24, -8], [80, -24, -8], [80, -24, -11], [-80, -24, -11]); for (let i = 0; i < 26; i++) for (let j = 0; j < 4; j++) box(F, -77 + i * 6, -5 - j * 5.4, 7 - j * 4.5, 3.4, 2, 2.6); break;
+    case '013': box(F, s > 0 ? -40 : 0, -8, -62, 40, 8, 124); ribs(F, s > 0 ? -38 : 2, s > 0 ? -2 : 38, -60, 60, -11, 7); box(K, s > 0 ? -6 : -4, -22, -40, 10, 22, 80); break;
+    case '014': box(K, -18, -7, -65, 36, 7, 130); for (let z = -60; z < 20; z += 5) box(K, -17, -9, z, 34, 2, 2.6); rod(K, [0, 0, 34], [0, -24, 34], 6); box(K, -18, -32, 16, 36, 9, 36); break;
+    case '016': box(F, -85, -3, -12, 170, 3, 24); box(F, -85, -26, 8, 170, 26, 4); box(F, -85, -26, 1, 170, 3, 9); break;
+    case '017': turnY(F, [0, 0, 0], [[23, 0], [23, -5], [20, -7], [0, -7]]); for (let z = -18; z <= 18; z += 4) { const w = Math.sqrt(400 - z * z); box(F, -w, -8.5, z - 1, 2 * w, 2, 2); } box(F, -20, -26, -2.5, 40, 20, 5); break;
+    case '019': [-45, 45].forEach(x => rod(F, [x, 0, 0], [x, -16, 0], 5)); box(F, -95, -30, 0, 190, 26, 4); for (let i = 0; i < 5; i++) box(F, -95, -31.5, -9 + i * 3.4, 190, 3, 1.8); break;
+    case '020': posts(88, -26); [88, -88].forEach(z => box(F, -5, -26, z - 9, 10, 26, 18)); plate(F, oval(9, 9, 10, 0, 3.14159).map(p => [p[0], p[1] + 111]).concat(oval(9, 9, 10, 3.14159, 6.28319).map(p => [p[0], p[1] - 111])), -33, -26); plate(K, oval(7.5, 7.5, 10, 0, 3.14159).map(p => [p[0], p[1] + 111]).concat(oval(7.5, 7.5, 10, 3.14159, 6.28319).map(p => [p[0], p[1] - 111])), -35.5, -33); box(F, -1.3, -36.2, -88, 2.6, 1, 176); break;
+    case '023': rod(F, [0, -26, -105], [0, -26, 105], 5); [-26, 0, 26].forEach(z => ball(F, [0, -26, z + 20], 14)); posts(80, -26); break;
+    case '024': rod(F, [0, -14, -110], [0, -14, 110], 5); [[26, -6], [19, -12], [12, -17], [6, -21]].forEach(([q, y]) => box(F, -q, y - 5, -q, 2 * q, 5, 2 * q)); box(F, -14, -8, -14, 28, 8, 28); break;
+    case '025': arc(F, [0, -16, 24], 26, 5, 0, 6.28319, 0.85); rod(F, [0, 0, 49], [0, -16, 49], 4.5); [4, -16, -36].forEach((z, i) => ball(i ? K : F, [0, -15, z - 10], 11)); break;
+    case '026': arc(F, [s * 2, -18, 20], 40, 4, 1.65, 4.6, s); rod(F, [s * 0, -18, -20], [0, -18, -62], 4); rod(F, [0, 0, 60], [0, -18, 60], 4); rod(F, [0, 0, -52], [0, -18, -52], 4); break;
+    case '027': [[-s * 62, 46], [-s * 62, -46]].forEach(([x, z]) => { const n = nm([-z, 0, x]).map(c => c * 5); quad(F, [n[0], -18, n[2]], [x + n[0], -18, z + n[2]], [x - n[0], -18, z - n[2]], [-n[0], -18, -n[2]]); quad(F, [n[0], -18, n[2]], [x + n[0], -18, z + n[2]], [x + n[0], 0, z + n[2]], [n[0], 0, n[2]]); quad(F, [-n[0], -18, -n[2]], [x - n[0], -18, z - n[2]], [x - n[0], 0, z - n[2]], [-n[0], 0, -n[2]]); quad(F, [x + n[0], -18, z + n[2]], [x - n[0], -18, z - n[2]], [x - n[0], 0, z - n[2]], [x + n[0], 0, z + n[2]]); }); break;
+    case '028': arc(F, [0, -14, 0], 36, 5, 0, 6.28319, 0.88); plate(K, oval(17, 30).map(p => [p[0] - s * 10, p[1]]), -20, -6); rod(F, [-s * 10, 0, 0], [-s * 10, -8, 0], 7); break;
+    case '029': box(F, -3.5, -22, -140, 7, 6, 210); plate(F, [[-3.5, 66], [3.5, 66], [10, 104], [10, 132], [4, 140], [-6, 138], [-10, 118]], -24, -15); posts(100, -18); break;
+    default: rod(F, [0, -28, -85], [0, -28, 85], 6); posts(64, -28);
+  }
+  return [[F, 'f'], [K, 'k']];
+}
+const METAL = { mt: 1, gl: 0.85 }, BLACK = { c: '#1d1d1f', mt: 0.25, gl: 0.45 }, STEEL = { c: '#b9bdc0', mt: 1, gl: 0.8 }, ANTH = { c: '#46494d', mt: 0.35, gl: 0.3 };
+
+// ---- catalogue fittings, drawn in a space w x d x h with 0,0,0 at its front left bottom corner ----
+const tray = (o, x, y, z, w, d, h, t = 3) => { box(o, x, y, z, w, d, t); box(o, x, y, z, w, t, h); box(o, x, y + d - t, z, w, t, h); box(o, x, y, z, t, d, h); box(o, x + w - t, y, z, t, d, h); };
+function goods(g, x, y, z, w, d, n) { const col = ['#7b8145', '#b8803a', '#e8e4da', '#a24a34', '#5a4636']; for (let i = 0; i < n; i++) { const r = Math.min(24, w / n * 0.36), h = 70 + (i * 37) % 60, px = x + w * (i + 0.5) / n, py = y + d * (0.35 + 0.3 * (i % 2)), o = g(col[i % 5]); rod(o, [px, py, z], [px, py, z + h], r); rod(g('#d9d6cf'), [px, py, z + h], [px, py, z + h + 14], r * 0.8); } }
+function fitMesh(code, W, De, H) {
+  const by = {}, g = (c, m) => (by[c] = by[c] || Object.assign([], { m: Object.assign({ c, mt: 0, gl: 0.4 }, m) })), A = g(ANTH.c, ANTH), S = g(STEEL.c, STEEL), d = Math.min(De - 40, 480), w = W - 30, up = z => Math.min(z, H - 40);
+  const n = +code.slice(-3), low = up(40), mid = Math.min(H * 0.55, 420);
+  if (code[0] === 'K') {
+    if (n === 1 || n === 3) [0, 1].forEach(k => { const x = 15 + k * (w / 2 + 4), tw = w / 2 - 8; rod(S, [k ? x : x + tw, 40, 20], [k ? x : x + tw, 40, mid + 130], 9); [low, mid].forEach(z => { tray(A, x, 30, z, tw, d - 10, n === 3 ? 60 : 75); goods(g, x + 10, 60, z + 4, tw - 20, d - 80, 3); }); });
+    else if (n === 2) { rod(S, [30, d / 2, 0], [30, d / 2, up(H - 10)], 12); [low + 30, mid + 20].forEach(z => { const q = oval(w / 2 - 6, d / 2 - 14, 28).map(p => [p[0] + W / 2, p[1] + d / 2 + 14]); q.forEach((p, i) => { const e = q[(i + 1) % q.length]; tri(A, [W / 2, d / 2 + 14, z], [...p, z], [...e, z]); quad(S, [...p, z], [...e, z], [...e, z + 45], [...p, z + 45]); }); goods(g, W * 0.2, 90, z, W * 0.6, d - 180, 4); }); }
+    else if (n < 7) { rod(S, [W / 2, n === 4 ? d / 2 : 24, 10], [W / 2, n === 4 ? d / 2 : 24, H - 10], 10); for (let i = 0; i < 6; i++) { const z = 40 + i * (H - 130) / 6; tray(A, 15, 30, z, w, d - 20, 60); goods(g, 24, 50, z + 4, w - 18, d - 70, n === 6 ? 2 : 5); } }
+    else { [30, 30 + d - 20].forEach(y => [22, W - 22].forEach(x => rod(S, [x, y, low], [x, y, mid + 90], 4))); [low, mid].forEach(z => { for (let x = 22; x <= W - 22; x += Math.max(16, (W - 44) / 14)) rod(S, [x, 30, z], [x, 10 + d, z], 2.2, 2.2, 6); [z, z + 45, z + 90].forEach(q => { [30, 10 + d].forEach(y => rod(S, [22, y, q], [W - 22, y, q], 3, 3, 6)); [22, W - 22].forEach(x => rod(S, [x, 30, q], [x, 10 + d, q], 3, 3, 6)); }); goods(g, 34, 50, z + 4, W - 68, d - 80, 4); }); }
+  } else {
+    const z = Math.max(60, Math.min(H - 520, 560)), fr = (y, q, h) => { [[15, y, q, w, 18, h], [15, y + d - 18, q, w, 18, h], [15, y, q, 14, d, h], [W - 29, y, q, 14, d, h]].forEach(b => box(A, ...b)); };
+    if (n === 3) { fr(20, z, 34); for (let i = 1; i < 11; i++) rod(S, [15 + w * i / 11, 30, z + 26], [15 + w * i / 11, d + 6, z + 26], 5, 5, 8); [['#3b4657', 3], ['#8a7a66', 5], ['#5d6a5a', 8]].forEach(([c, i]) => box(g(c, { gl: 0 }), 15 + w * i / 11 - 7, 70, z - 330 + 26, 14, d - 160, 340)); }
+    else if (n === 4) { const L = g('#6a4a37', { gl: 0.25 }); tray(L, 18, 24, z, w - 6, d - 8, 170, 12); fr(20, z + 165, 12); [['#d8cfc0', 0], ['#7d8b99', 1], ['#c9a58b', 2]].forEach(([c, i]) => box(g(c, { gl: 0 }), 50, 60, z + 14 + i * 34, w * 0.42, d - 90, 30)); }
+    else if (n === 5) { const L = g('#6a4a37', { gl: 0.25 }); tray(L, 18, 24, z, w - 6, d - 8, 80, 10); fr(20, z + 76, 10); for (let i = 1; i < 4; i++) box(L, 18 + w * i / 4, 30, z + 6, 6, d - 20, 60); box(L, 24, 24 + d / 2, z + 6, w - 20, 6, 60); }
+    else if (n === 6) { const c = [W / 2, d / 2 + 20], k = Math.min(w, d) - 30; rod(S, [...c, 0], [...c, H], 14); for (let i = 0; i < 10; i++) { const q = 40 + i * (H - 160) / 10; box(A, c[0] - k / 2, c[1] - k / 2, q, k, k, 8); [-1, 1].forEach(s => { [0.22, 0.5].forEach(e => { const o = g(['#2f3136', '#8c5a3a', '#c8bfb2'][(i + (e > 0.3)) % 3]); ball(o, [c[0] + s * k * 0.26, c[1] - k * 0.36 + k * e, q + 28], 24, 1.5, 0.8, 0.8, 10); }); }); } }
+    else if (n === 7) { const q = H - 70; [22, W - 22].forEach(x => { box(A, x - 14, d / 2 - 40, q - 330, 28, 80, 160); rod(S, [x, d / 2, q - 260], [x, d / 2, q], 9); }); rod(S, [22, d / 2, q], [W - 22, d / 2, q], 11); rod(S, [W / 2, d / 2, q], [W / 2, d / 2 - 60, q - 420], 6); ball(BL(g), [W / 2, d / 2 - 60, q - 430], 14); }
+    else { const q = H - 40; box(A, W / 2 - 20, 30, q, 40, d, 24); [-1, 1].forEach(s => { for (let i = 0; i < 8; i++) { const y = 60 + i * (d - 80) / 8; rod(S, [W / 2, y, q - 10], [W / 2 + s * (w / 2 - 14), y, q - 26], 5, 5, 8); if (i % 3 === 0) box(g(['#3b4657', '#8a7a66', '#5d6a5a'][i / 3], { gl: 0 }), W / 2 + (s > 0 ? 30 : -w / 2 + 16), y - 6, q - 360, w / 2 - 50, 12, 330); } }); }
+  }
+  return Object.values(by).filter(o => o.length).map(o => [o, o.m]);
+}
+const BL = g => g(BLACK.c, BLACK);
+
+// ---- table legs ----
+function legMesh(num, h, sx, sy) {
+  const F = [], K = [], e = { '001': [60, 11, 0.12], '003': [70, 9, 0.2], '004': [56, 13, 0.16], '006': [58, 12, 0.1], '008': [54, 14, 0.14], '010': [50, 12, 0.08], '013': [44, 15, 0] }[num] || [56, 12, 0.1], lean = Math.min(26, h * 0.04);
+  box(F, -e[0] / 2, -e[0] / 2, h - 5, e[0], e[0], 5);
+  const P = (q, z, x, y) => [[-q, -q], [q, -q], [q, q], [-q, q]].map(p => [p[0] + x, p[1] + y, z]), lv = num === '013' ? [P(20, h - 5, 0, 0), P(18, h * 0.3, 0, 0), P(12, 0, 0, 0)] : [P(e[0] * 0.42, h - 5, 0, 0), P(e[0] * 0.3, h * (1 - e[2]), -sx * 6, -sy * 6), P(e[1], 0, sx * lean * 0.4, sy * lean * 0.4)];
+  if (num === '003') { const n = nm([sx, sy, 0]), L = Math.min(90, h * 0.3), q = [-n[1] * 9, n[0] * 9]; [[h - 5, h - 14, L], [9, 0, L]].forEach(([t, b, l]) => { const c = [[-l, 1], [l, 1], [l, -1], [-l, -1]].map(([k, e]) => [n[0] * k + q[0] * e, n[1] * k + q[1] * e]); c.forEach((p, i) => { const w = c[(i + 1) % 4]; quad(F, [...p, b], [...w, b], [...w, t], [...p, t]); }); quad(F, ...c.map(p => [...p, t])); quad(F, ...c.map(p => [...p, b])); }); rod(F, [0, 0, h - 10], [0, 0, 6], 13, 10, 12); } else if (num === '013') { rod(K, [0, 0, h - 5], [0, 0, h * 0.34], 27, 20, 20); rod(F, [0, 0, h * 0.34], [0, 0, 0], 20, 13, 20); ball(F, [0, 0, h * 0.34], 23, 1, 1, 0.5); } else for (let j = 1; j < 3; j++) for (let i = 0; i < 4; i++) quad(F, lv[j - 1][i], lv[j - 1][(i + 1) % 4], lv[j][(i + 1) % 4], lv[j][i]);
+  return [[F, 'f'], [K, 'k']];
+}
+
+// ---- room door handles: one side, turning point at 0,0 on the face of the door, lever towards +x, y is negative towards the room ----
+// sweep: a bar along a path of [x, y, z, half width, half height, p]; p 2 = round, 8 = square
+function sweep(o, S, n = 20) {
+  const R = S.map((s, i) => { const a = S[Math.max(0, i - 1)], b = S[Math.min(S.length - 1, i + 1)], t = nm([b[0] - a[0], b[1] - a[1], b[2] - a[2]]), u = nm(cr(t, [0, 0, 1])), v = cr(u, t), p = s[5] || 2, k = []; for (let j = 0; j <= n; j++) { const q = j / n * 6.28319 + 0.785, c = Math.cos(q), d = Math.sin(q), X = Math.sign(c) * Math.pow(Math.abs(c), 2 / p), Y = Math.sign(d) * Math.pow(Math.abs(d), 2 / p), e = Math.sign(X) * Math.pow(Math.abs(X), p - 1) / s[3], f = Math.sign(Y) * Math.pow(Math.abs(Y), p - 1) / s[4]; k.push([[0, 1, 2].map(m => s[m] + u[m] * X * s[3] + v[m] * Y * s[4]), nm([0, 1, 2].map(m => u[m] * e + v[m] * f))]); } return k; });
+  for (let i = 1; i < R.length; i++) for (let j = 0; j < n; j++) { const [a, na] = R[i - 1][j], [b, nb] = R[i - 1][j + 1], [c, nc] = R[i][j + 1], [d, nd] = R[i][j]; tri(o, a, b, c, na, nb, nc); tri(o, a, c, d, na, nc, nd); }
+  [0, R.length - 1].forEach(i => { for (let j = 0; j < n; j++) tri(o, S[i].slice(0, 3), R[i][j][0], R[i][j + 1][0]); });
+}
+// base (r round, s square, o ornate round, L long plate, O ornate long plate) and the lever
+const LV = {
+  'CEBI-001': ['r', h => { h.n(10); h.g([[-17, 0, 5, 9, 3], [-11, 0, 6, 13, 4], [112, 0, 6, 13, 4], [118, 0, 5, 9, 3]]); [-13, 13].forEach(z => { for (let x = -8; x < 110; x += 4) box(h.F, x, -55, z - 1, 2.4, 13, 2); }); }],
+  'CEBI-002': ['r', h => { h.n(11); h.g([[-14, -3, 6, 17, 8], [118, 7, 5, 6, 8]]); }],
+  'CEBI-003': ['r', h => { h.n(11); ball(h.F, [0, -46, 0], 15); h.l([[10, 10], [22, 10]]); h.l([[24, 13], [30, 13]]); h.l([[32, 11.5], [118, 11.5]]); }],
+  'CEBI-004': ['r', h => { h.n(10); h.g([[-16, 0, 7, 7, 8], [120, 0, 6, 7, 8]]); h.g([[-5, 0, 9, 14, 8], [9, 0, 9, 14, 8]]); }],
+  'CEBI-005': ['o', h => { h.n(11); for (let k = 0; k < 6; k++) { const p = []; for (let i = 0; i <= 24; i++) { const t = i / 24, a = k * 1.0472 + t * 7, w = 5 + 10 * Math.sin(Math.min(1, t * 1.15) * 2.6); p.push([-6 + 126 * t, -48 + Math.cos(a) * 6, Math.sin(a) * w + 5 * Math.sin(t * 5)]); } for (let i = 1; i < p.length; i++) rod(h.F, p[i - 1], p[i], 2.6, 2.6, 7, true); } }],
+  'CEBI-006': ['r', h => { h.n(14); h.g([[-14, -5, 6, 9, 2.5], [-4, -7, 11, 16, 2.5], [14, -6, 10, 15, 2.5], [45, 0, 7, 8, 3], [118, 8, 4, 8, 6]]); }],
+  'CEBI-007': ['r', h => { h.n(12); h.g([[-12, -2, 7, 17, 8], [12, -5, 8, 14, 6], [48, 0, 7, 6, 3], [92, 5, 5, 10, 4], [118, 9, 4, 14, 8]]); }],
+  'CEBI-009': ['r', h => h.c([[0, 0, 0, 25, 25], [0, -10, -1, 21, 21], [2, -24, -2, 17, 17], [10, -38, -3, 14, 14], [26, -46, -2, 11.5, 11.5], [60, -49, 2, 9.5, 9.5], [118, -49, 7, 8, 8], [122, -49, 7, 5, 5]])],
+  'CEBI-010': ['s', h => { h.n(13, 8); h.g([[-15, 0, 12, 13, 8], [28, -6, 13, 15, 1.2], [60, 0, 8, 10, 1.4], [120, 7, 5, 7, 6]]); }],
+  'CEBI-012': ['s', h => { h.n(13, 8, 13); h.g([[-13, 0, 8, 13, 8], [118, 1, 6, 12, 8]]); }],
+  'CEBI-014': ['s', h => { h.n(13, 8, 13); h.g([[-13, 0, 7, 13, 8], [118, 1, 6, 12, 8]]); for (let x = 12; x < 116; x += 4.6) box(h.F, x, -57, -11.5, 2.4, 6, 23); }],
+  'CEBI-015': ['r', h => { h.c([[0, 0, 0, 16, 16], [0, -26, 0, 11, 11], [0, -46, 0, 10, 10]]); h.l([[-13, 6], [-9, 10], [112, 9.5], [117, 6]]); }],
+  'FRS-003': ['r', h => { h.n(18, 2); h.g([[-26, 0, 9, 6, 8], [120, 0, 5, 6, 8]]); }],
+  'FRS-004': ['r', h => { h.n(11); h.l([[-24, 12.5], [14, 12.5]]); h.kn(16, 108, 12.5); h.l([[109, 10], [118, 10]]); }],
+  'FRS-005': ['r', h => { h.n(11); ball(h.F, [0, -48, 0], 12); h.l([[0, 8.5], [34, 8.5]]); h.l([[34, 11.5], [120, 11.5]]); }],
+  'FRS-007': ['r', h => { h.n(9, 6); h.c([[-12, -48, -12, 6, 4, 4], [2, -48, -8, 6, 9, 5], [24, -48, -2, 6, 8, 6], [120, -48, 1, 5, 7.5, 8]]); }],
+  'FRS-008': ['r', h => h.c([[0, 0, 0, 20, 20], [0, -20, 0, 15, 15], [8, -38, 0, 12, 13], [26, -47, 0, 9, 13], [70, -48, 0, 9, 13.5], [106, -48, 0, 9, 13], [117, -48, 0, 6, 9], [121, -48, 0, 2, 4]])],
+  'OZN-001': ['s', h => { h.c([[0, 0, 4, 11, 11, 6], [0, -34, 2, 8, 11, 6], [4, -46, -4, 6, 11, 6], [16, -50, -7, 5, 10, 6], [118, -50, -4, 5, 9.5, 8]]); }],
+  'OZN-002': ['r', h => { h.n(11); h.g([[-18, 0, 5, 9, 4], [-13, 0, 6, 15, 4], [112, 0, 6, 15, 4], [117, 0, 5, 9, 4]]); }],
+  'OZN-003': ['s', h => { h.n(12, 8); h.g([[-12, -3, 8, 9, 8], [120, 4, 7, 5, 8]]); h.g([[2, 2, 9, 9, 8], [116, 9, 8, 6, 8]], h.W); }],
+  'OZN-004': ['s', h => { h.c([[0, 0, 0, 21, 20, 3], [0, -22, -1, 14, 17, 2.6], [6, -42, -3, 11, 15, 2.4], [28, -49, -4, 8, 10, 3], [118, -49, 5, 6, 9.5, 5], [121, -49, 5, 4, 7, 4]]); }],
+  'OZN-005': ['r', h => { h.n(11); h.g([[-18, 3, 5, 12, 6], [10, 2, 7, 12, 5], [118, 7, 6, 8, 6]]); }],
+  'OZN-006': ['r', h => { h.c([[0, 0, 0, 13, 13], [0, -30, 0, 12, 12], [6, -46, 0, 12, 12], [26, -49, 0, 12, 12]]); h.l([[26, 11], [112, 10.5]], h.W); h.l([[112, 12], [119, 12]]); }],
+  'OZN-007': ['s', h => { h.n(12, 6); h.g([[-13, 1, 8, 9, 6], [40, -2, 6, 6.5, 6], [120, 6, 5, 6, 5]]); }],
+  'OZN-008': ['s', h => { h.n(10, 8); h.g([[-18, 0, 4, 15, 8, -40], [10, 0, 4, 15, 8, -50], [45, 1, 4, 15, 8, -55], [85, 1, 4, 14.5, 8, -53], [122, 2, 4, 14, 8, -44]]); }],
+  'OZN-009': ['s', h => { h.c([[0, 0, 0, 14, 14, 8], [0, -34, 0, 9, 11, 8]]); h.g([[-10, -4, 9, 9, 6], [16, -3, 7, 9, 5], [120, 8, 5, 6, 8]]); }],
+  'OZN-010': ['r', h => { h.n(11); h.g([[-19, 0, 14, 14, 5], [8, 0, 14, 14, 5]]); h.kn(9, 120, 12.5); }],
+  'OZN-012': ['r', h => { h.n(11); h.l([[-14, 13.5], [12, 13.5]]); h.fl(12, 118, 11, 14); h.l([[118, 11.5], [121, 11]]); }],
+  'OZN-013': ['r', h => { h.n(11, 8); [[-14, 30], [33, 104], [107, 120]].forEach(([a, b]) => h.g([[a, 0, 9.5, 9.5, 9], [b, 1, 9.5, 9.5, 9]])); h.g([[0, 0, 8, 8, 9], [118, 1, 8, 8, 9]]); }],
+  'OZN-015': ['s', h => { h.n(12, 6); h.g([[-13, 2, 9, 9, 5], [12, -4, 8, 9, 5], [40, -1, 6, 8, 6], [122, 1, 4, 15, 8]]); }],
+  'OZN-016': ['r', h => { h.n(12); ball(h.F, [0, -46, 0], 17, 1, 0.8, 1); h.g([[0, 0, 9, 9, 3], [118, 3, 8, 8.5, 3], [122, 3, 5, 5, 2.5]]); }],
+  'OZN-017': ['r', h => { h.c([[0, 0, 0, 16, 16], [0, -26, 0, 11, 11], [8, -44, -3, 10, 12], [34, -49, -5, 8, 10], [66, -49, 0, 7, 12], [96, -49, 5, 6, 13], [116, -49, 9, 5, 9], [122, -49, 10, 2, 3]]); h.sc(52, 108, 3); }],
+  'OZN-018': ['r', h => h.c([[0, 0, 0, 14, 14], [0, -28, -1, 12, 12], [8, -44, -4, 11, 12], [30, -49, -5, 9, 10], [70, -49, 1, 8.5, 10], [114, -49, 7, 9, 10], [121, -49, 8, 5, 6]])],
+  'OZN-020': ['s', h => h.c([[0, 0, 4, 14, 14, 4], [0, -30, 1, 11, 14, 4], [8, -46, -7, 8, 12, 4], [30, -50, -8, 7, 11, 4], [72, -50, -1, 6, 11, 4], [120, -49, 4, 5, 10, 6]])],
+  'OZN-021': ['r', h => { h.n(11, 8); h.g([[-16, 0, 5, 16, 9], [120, 0, 5, 16, 9]]); h.g([[-16, 0, 7.5, 12.5, 9], [120, 0, 7.5, 12.5, 9]]); h.g([[-15, 0, 10, 9, 9], [119, 0, 10, 9, 9]]); }],
+  'OZN-022': ['L', h => { h.n(11, 8); h.g([[-13, 0, 6, 10, 8], [112, 0, 6, 10, 8]]); h.g([[-13, 0, 9, 6.5, 8], [112, 0, 9, 6.5, 8]]); }],
+  'OZN-023': ['r', h => h.crystal()], 'OZN-024': ['L', h => h.crystal()],
+  'OZN-025': ['O', h => h.c([[0, 0, 0, 13, 13], [0, -34, 0, 12, 13], [14, -47, -5, 9, 15], [44, -49, -3, 7, 11], [80, -49, 8, 6, 9], [110, -49, 11, 5, 8], [120, -49, 8, 3, 5]])],
+  'OZN-027': ['s', h => { h.c([[0, 0, 0, 23, 23, 9], [0, -8, 0, 21, 21, 9], [3, -52, 0, 11, 12, 9]]); h.g([[-9, 0, 7, 12, 9], [30, 1, 7, 10, 9], [120, 3, 6, 8.5, 9]]); }],
+  'WNZ-001': ['r', h => { h.n(10, 8); h.g([[-15, 0, 6, 9, 8], [38, 0, 6, 9, 8]]); h.g([[38, 0, 7.5, 10, 8], [112, 0, 7.5, 10, 8]], h.K); h.g([[112, 0, 6, 9, 8], [119, 0, 6, 9, 8]]); }],
+  'WNZ-002': ['r', h => h.c([[0, 0, 0, 13, 14], [0, -26, 0, 10, 12], [10, -43, -1, 7, 8, 3], [40, -47, -2, 5, 6, 4], [90, -47, 1, 5, 7, 5], [120, -48, 2, 5, 8, 6]])],
+  'WNZ-003': ['L', h => { h.n(11, 8); h.g([[-14, 0, 7, 11, 9], [112, 0, 7, 11, 9]]); h.g([[18, 0, 9, 6, 9], [104, 0, 9, 6, 9]]); [62, 48, -146, -160].forEach(z => box(h.F, -14, -11, z - 5, 28, 4, 3)); }],
+  'WNZ-04': ['O', h => { h.c([[0, 0, 0, 14, 14], [0, -32, 0, 11, 11], [14, -46, 2, 9, 10], [44, -49, 7, 8, 11], [76, -49, 7, 8, 13], [102, -49, -2, 7, 11], [116, -49, -14, 5, 8], [120, -49, -18, 3, 4]]); h.sc(60, 104, 3); }],
+  'WNZ-05': ['O', h => { h.c([[0, 0, 0, 14, 14], [0, -32, 0, 11, 11], [12, -46, 0, 9, 9], [50, -49, 0, 9, 11], [96, -49, 0, 11, 16], [112, -49, 0, 9, 13], [118, -49, 0, 4, 6]]); h.sc(70, 110, 3); }],
+  'FRS-010': ['r', h => { h.neck2(); h.fl(24, 102, 11.5, 16); h.l([[102, 13], [106, 13]]); h.l([[106, 9], [112, 9]]); h.l([[112, 11], [120, 9]]); }],
+  'FRS-011': ['o', h => { h.neck2(); h.l([[18, 10], [40, 11], [66, 17], [84, 14], [98, 9], [104, 12], [108, 8], [114, 11], [120, 7]]); h.sc(34, 90, 5); }],
+  'FRS-013': ['o', h => { h.neck2(); h.l([[18, 9], [34, 12], [38, 14], [42, 10], [60, 11], [92, 15], [96, 17], [100, 12]]); h.fl(44, 94, 11, 10); h.l([[100, 9], [106, 14], [112, 9], [118, 7], [122, 2]]); }],
+  'FRS-015': ['o', h => { h.c([[0, 0, 0, 14, 14], [0, -30, -2, 11, 13], [6, -45, -8, 9, 14], [28, -49, -3, 8, 11], [60, -49, 4, 7, 9], [96, -49, 2, 7, 12], [116, -49, -5, 6, 11], [122, -49, -8, 3, 6]]); h.sc(66, 112, 4); ball(h.F, [2, -50, -8], 10, 1, 0.8, 1); }],
+  'FRS-017': ['o', h => { h.neck2(); h.l([[18, 12], [24, 12]]); h.fl(24, 106, 11.5, 16); h.l([[106, 14], [111, 14]]); h.l([[111, 10], [120, 10]]); }],
+  'FRS-019': ['o', h => { h.neck2(); h.l([[20, 9], [30, 9], [32, 13], [36, 13], [38, 9], [62, 16], [84, 13], [100, 8], [103, 12], [106, 8], [111, 11], [116, 9], [122, 3]]); }],
+  'FRS-022': ['r', h => { h.c([[0, 0, 0, 12, 12], [0, -30, -2, 9, 11], [4, -44, -10, 7, 11], [18, -50, -10, 7, 9], [48, -50, 1, 7, 9], [86, -50, 7, 7, 10], [112, -50, 8, 6, 8], [124, -50, 8, 2, 3]]); arc(h.F, [18, -48, 1], 11, 5, 0.6, 4.4, 1.7); }],
+  'FRS-023': ['o', h => { h.c([[0, 0, 0, 14, 14], [0, -30, 0, 11, 13], [8, -46, -2, 10, 14], [36, -49, -2, 7, 9], [74, -49, -6, 6, 7], [100, -49, 0, 7, 11], [116, -49, 6, 9, 16], [122, -49, 7, 6, 12]]); h.sc(14, 70, 4); }],
+  'FRS-027': ['o', h => { h.c([[0, 0, 0, 14, 14], [0, -30, 0, 11, 12], [8, -46, -2, 9, 12], [40, -49, 3, 8, 10], [76, -49, 9, 7, 9], [104, -49, 5, 6, 8], [118, -49, -7, 5, 7]]); arc(h.F, [104, -49, -8], 9, 3.5, -3.6, 1.4); arc(h.F, [88, -49, -6], 6, 2.5, -1, 4); h.sc(20, 96, 4); }],
+  'FRS-031': ['o', h => { h.neck2(); h.l([[16, 9], [30, 12], [44, 8], [48, 14], [58, 14], [62, 8]]); h.c([[60, -49, 0, 8, 8], [82, -49, 3, 9, 12], [104, -49, 1, 8, 11], [116, -49, -9, 6, 8], [121, -49, -18, 3, 4]]); h.sc(66, 106, 3); }],
+  'FRS-037': ['o', h => { h.neck2(); h.g([[12, 0, 11, 13, 4], [94, 0, 10, 13, 4]]); for (let i = 0; i < 6; i++) { const x = 16 + i * 13; rod(h.F, [x, -60, -11], [x + 12, -60, 11], 1.6, 1.6, 6); rod(h.F, [x + 12, -60, -11], [x, -60, 11], 1.6, 1.6, 6); } h.l([[92, 14], [98, 16], [106, 14], [122, 3]]); }],
+  'FRS-039': ['o', h => { h.neck2(); arc(h.F, [84, -49, 0], 17, 6, -2.5, 2.5, 1.9); h.c([[2, -48, 0, 9, 11], [30, -49, 0, 7, 9], [58, -49, 0, 5, 11]]); ball(h.F, [0, -50, 0], 14, 1, 0.7, 1); }]
+};
+const LVAS = { 'FRS-012': 'FRS-011', 'FRS-014': 'FRS-013', 'FRS-016': 'FRS-015', 'FRS-018': 'FRS-017', 'FRS-020': 'FRS-019', 'FRS-024': 'FRS-023', 'FRS-030': 'FRS-027', 'FRS-032': 'FRS-031', 'FRS-040': 'FRS-039', 'FRS-028': '=FRS-027', 'FRS-029': '=FRS-027', 'FRS-025': '=FRS-023', 'FRS-026': 'FRS-023', 'FRS-038': '=FRS-037' }; // same lever on a long plate; "=" on the same rosette
+function leverMesh(num, small) { // small: for a button, without the separate keyhole plate
+  const F = [], K = [], W = [], X = [], as = LVAS[num] || '', d = LV[as.replace('=', '') || num] || LV['CEBI-015'], base = as && as[0] !== '=' ? 'O' : d[0], Y = -48;
+  const h = { F, K, W, n: (r, p = 2, z = r) => sweep(F, [[0, 0, 0, r, z, p], [0, Y - 2, 0, r, z, p]]), g: (l, o = F) => sweep(o, l.map(s => [s[0], s[5] || Y, s[1], s[2], s[3], s[4]])), c: l => sweep(F, l, 24), l: (l, o = F) => { for (let i = 1; i < l.length; i++) rod(o, [l[i - 1][0], Y, 0], [l[i][0], Y, 0], l[i - 1][1], l[i][1], 20); },
+    kn: (a, b, r) => { rod(F, [a, Y, 0], [b, Y, 0], r - 0.8, r - 0.8, 20); for (let x = a; x < b - 1; x += 2.6) rod(F, [x, Y, 0], [x + 1.4, Y, 0], r, r, 16); }, fl: (a, b, r, n) => { rod(F, [a, Y, 0], [b, Y, 0], r - 1, r - 1, 18); for (let i = 0; i < n; i++) { const t = i / n * 6.28319; rod(F, [a, Y + Math.cos(t) * (r - 1), Math.sin(t) * (r - 1)], [b, Y + Math.cos(t) * (r - 1), Math.sin(t) * (r - 1)], 1.8, 1.8, 6); } },
+    sc: (a, b, n) => { for (let i = 0; i < n; i++) { const x = a + (b - a) * (i + 0.5) / n; arc(F, [x, Y - 9, (i % 2 ? -2 : 4)], 5, 1.5, 0, 4.7, 1, 9); } }, neck2: () => { h.n(10); ball(F, [0, Y, 0], 13); rod(F, [0, -12, 0], [0, -17, 0], 14, 14, 20); rod(F, [12, Y, 0], [17, Y, 0], 12, 12, 18); },
+    crystal: () => { h.neck2(); h.l([[17, 7], [28, 8], [32, 12], [36, 12]]); [[36, 11, 52, 18], [52, 18, 92, 11], [92, 11, 98, 8]].forEach(([a, r, b, q]) => { for (let i = 0; i < 9; i++) { const p = (x, R, j) => [x, Y + Math.cos(j / 9 * 6.28319) * R, Math.sin(j / 9 * 6.28319) * R]; quad(X, p(a, r, i), p(a, r, i + 1), p(b, q, i + 1), p(b, q, i)); } }); h.l([[97, 11], [101, 11], [103, 7]]); ball(F, [112, Y, 0], 10); } };
+  d[1](h);
+  const key = (y, z) => { rod(K, [0, y, z + 5], [0, y - 0.8, z + 5], 4.6, 4.6, 14); box(K, -2.4, y - 0.8, z - 9, 4.8, 1, 13); }, sq = (z, r) => sweep(F, [[0, 0, z, r, r, 9], [0, -7, z, r, r, 9], [0, -9, z, r - 2, r - 2, 9]], 24), rd = z => { rod(F, [0, 0, z], [0, -7, z], 26, 26, 30); rod(F, [0, -7, z], [0, -9.5, z], 24.5, 21, 30); };
+  if (base === 'r') { rd(0); if (!small) { rd(-75); key(-9.5, -75); } } else if (base === 's') { sq(0, 26); if (!small) { sq(-75, 26); key(-9, -75); } }
+  else if (base === 'o') (small ? [0] : [0, -75]).forEach(z => { rod(F, [0, 0, z], [0, -6, z], 25, 25, 30); rod(F, [0, -6, z], [0, -11, z], 20, 17, 26); for (let i = 0; i < 14; i++) { const t = i / 14 * 6.28319; ball(F, [Math.cos(t) * 24, -5, z + Math.sin(t) * 24], 5, 1, 0.8, 1, 8); } if (z) key(-11, z); });
+  else { const e = base === 'O'; sweep(F, [[0, 0, -48, 22, 118, 7], [0, -6, -48, 22, 118, 7], [0, -8, -48, 19, 115, 7]], 32); rod(F, [0, 0, 0], [0, -14, 0], 17, 15, 24); key(-8.2, -72); if (e) [1, -1].forEach(s => { const z = -48 + s * 118; [[0, 8, 9], [-11, 1, 7], [11, 1, 7], [-18, -9, 5], [18, -9, 5]].forEach(([x, q, r]) => ball(F, [x, -4, z + s * q], r, 1, 0.7, 1, 10)); arc(F, [0, -9, z - s * 26], 11, 2, 0, 6.28319, 0.9, 16); }); else [58, -154].forEach(z => rod(K, [0, -8, z], [0, -9, z], 3, 3, 12)); }
+  return [[F, 'f'], [K, 'k'], [W, 'w'], [X, 'x']];
+}
+// small picture of a handle, leg or fitting for its button
+const pics = {}; function picture(key, list) {
+  if (pics[key]) return pics[key]; const T = [], lo = [1e9, 1e9], hi = [-1e9, -1e9], pr = q => [q[0] * 0.94 + q[1] * 0.42, q[2] + q[1] * 0.3];
+  list.forEach(([P, m]) => { const c = rgb(m.c); for (let i = 0; i < P.length; i += 18) { const a = [0, 6, 12].map(j => [P[i + j], P[i + j + 1], P[i + j + 2]]), s = a.map(pr), n = [P[i + 3], P[i + 4], P[i + 5]], k = 0.5 + 0.55 * Math.abs(dt(n, nm([-0.4, -0.6, 0.7]))); s.forEach(q => q.forEach((v, j) => { lo[j] = Math.min(lo[j], v); hi[j] = Math.max(hi[j], v); })); T.push([a.reduce((t, q) => t + q[1] - 0.4 * q[0] - 0.35 * q[2], 0), s, `rgb(${c.map(v => Math.min(255, v * 255 * k) | 0)})`]); } });
+  const cn = document.createElement('canvas'), z = 96, k = Math.min((z - 8) / (hi[0] - lo[0]), (z - 8) / (hi[1] - lo[1])), x = cn.getContext('2d'); cn.width = cn.height = z; T.sort((a, b) => b[0] - a[0]); const X = q => [(q[0] - (lo[0] + hi[0]) / 2) * k + z / 2, z / 2 - (q[1] - (lo[1] + hi[1]) / 2) * k];
+  T.forEach(([, s, c]) => { x.fillStyle = x.strokeStyle = c; x.beginPath(); s.map(X).forEach((q, i) => i ? x.lineTo(...q) : x.moveTo(...q)); x.closePath(); x.fill(); x.stroke(); }); return pics[key] = cn.toDataURL();
+}
+const doorFin = (num, f) => num === 'WNZ-001' && f === 'B' ? 'GM' : f; // black sleeve on gold metal
+
+return{handleMesh,legMesh,leverMesh,fitMesh,picture,doorFin}})();/*END SHAPES*/
+const pic3=(x,f)=>{const m='#'+fin[x.pre==='DH'?M3.doorFin(x.num,f):f][2],two=x.pre==='DH'&&f==='GW'?'#f1f0ec':'#d4d6d7';return M3.picture(x.id+f,(x.pre==='DH'?M3.leverMesh(x.num,1):x.pre==='FL'?M3.legMesh(x.num,260,1,-1):M3.handleMesh(x.num,1)).filter(q=>q[0].length).map(([P,k])=>[P,{c:k==='k'?'#1d1d1f':k==='w'?two:k==='x'?'#dfe9ee':m}]))};
+const picF=x=>{const k=x.code[0]==='K',n=+x.code.slice(-3);return M3.picture(x.code,M3.fitMesh(x.code,k?(n===5?270:n===7?400:700):800,560,k&&n>3&&n<7?1900:k?700:2000))};
+const sw=(c,look)=>{const a='#'+c.slice(0,6),d='#'+c.slice(6);if(look==='wood')return`background:linear-gradient(90deg,transparent 0 9%,${d} 9% 11%,transparent 11% 23%,${d}99 23% 27%,transparent 27% 41%,${d} 41% 42%,transparent 42% 58%,${d}aa 58% 63%,transparent 63% 78%,${d} 78% 79.5%,transparent 79.5% 91%,${d}88 91% 95%,transparent 95%),${a}`;
+ if(look==='stone')return`background:linear-gradient(118deg,transparent 30%,${d} 31% 32%,transparent 34% 66%,${d}bb 67% 67.6%,transparent 69%),${a}`;return`background:${a}`};
+const pat=(id,c,look)=>{const a='#'+c.slice(0,6),d='#'+c.slice(6);let s=`<rect width="90" height="420" fill="${a}"/>`;
+ if(look==='wood')s+=[[7,3],[19,1.2],[27,5],[41,1.5],[52,3.5],[64,1],[71,5],[83,1.6]].map(([x,w],i)=>`<path d="M${x} 0c${i%2?5:-4} 140 ${i%3?-5:4} 280 0 420" fill="none" stroke="${d}" stroke-width="${w}" opacity="${w>2?.55:.9}"/>`).join('');
+ if(look==='stone')s+=`<path d="M-5 60L40 95 60 160 95 190M-5 270L30 300 95 330" fill="none" stroke="${d}" stroke-width="2.5" opacity=".8"/>`;
+ return`<pattern id="${id}" width="90" height="420" patternUnits="userSpaceOnUse">${s}</pattern>`};
+const hshape=(s,x,y,c,v)=>{c='#'+c.slice(0,6);const st=`fill="${c}" stroke="#0005" stroke-width=".7"`;
+ if(s==='knob')return`<circle cx="${x}" cy="${y}" r="6" ${st}/>`;if(s==='sq')return`<rect x="${x-6}" y="${y-6}" width="12" height="12" ${st}/>`;
+ if(s==='dia')return`<path d="M${x} ${y-10}l7 10-7 10-7-10z" ${st}/>`;if(s==='ring')return`<circle cx="${x}" cy="${y}" r="7" fill="none" stroke="${c}" stroke-width="3"/>`;
+ if(s==='half')return`<path d="M${x} ${y-13}v26a9 13 0 0 1 0-26z" ${st}/><rect x="${x}" y="${y-17}" width="3" height="34" ${st}/>`;
+ if(s==='edge')v=0;return v?`<rect x="${x-2}" y="${y-22}" width="4.5" height="44" rx="2" ${st}/>`:`<rect x="${x-20}" y="${y-2}" width="40" height="5" rx="2" ${st}/>`};
+const draw=()=>{const P=S.piece,g=got,df={front:'d9d4cad9d4ca',second:null,inside:'f1efeaf1efea',top:'8e8c88777571',wood:'c9ad84b3946a'};
+ let defs='',o='';const F=(p,id)=>{const x=g(p);let c=x?.c||df[p],l=x?.look||(p==='wood'?'wood':'plain');if(p==='second'&&!x)return F('front','p1');defs+=pat(id,c,l);return`url(#${id})`};
+ const f=F('front','p1'),R=(x,y,w,h,z,e='')=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${z}" stroke="#0006" stroke-width="1" ${e}/>`;
+ const H=g('handle'),h=(x,y,v)=>H?hshape(H.shape,x,y,H.c,v):hshape('bar',x,y,'8a8a88',v);
+ o+=`<rect x="-900" y="-600" width="2400" height="972" fill="var(--wall)"/><rect x="-900" y="372" width="2400" height="700" fill="var(--floor)"/>`;
+ const shade=(x,y,w,h)=>`<path d="M${x} ${y}h${w}v10h${-w+8}v${h-10}h-8z" fill="#0003"/>`;
+ if(P==='kitchen'){const s=F('second','p2'),n=F('inside','p3'),w=F('top','p4');
+  o+=`<rect x="30" y="376" width="545" height="12" fill="#0002"/>`;
+  o+=R(30,48,100,112,s)+h(118,136,1)+R(130,48,100,112,s)+h(142,136,1);
+  o+=R(230,48,110,112,n)+shade(230,48,110,112)+R(230,83,110,5,n)+R(230,120,110,5,n)+`<path d="M340 48l36 14v112l-36-14z" fill="${s}" stroke="#0006"/>`;
+  o+=R(30,248,110,34,f)+h(85,264)+R(30,282,110,42,f)+h(85,302)+R(30,324,110,42,f)+h(85,344);
+  o+=R(140,248,100,118,f)+h(228,276,1)+R(240,248,100,118,f)+h(252,276,1);
+  o+=R(340,248,90,118,n)+shade(340,248,90,118)+R(340,305,90,5,n);
+  if(mine().fit?.length)o+=[266,325].map(y=>`<path d="M348 ${y}h74l-5 26h-64z" fill="#8d9092" stroke="#0006"/><path d="M350 ${y+8}h70M352 ${y+16}h66" stroke="#fff8"/>`).join('');
+  o+=`<rect x="34" y="366" width="396" height="12" fill="#3a3937"/>`+R(24,234,410,14,w)+`<rect x="24" y="248" width="410" height="5" fill="#0003"/>`;
+  o+=R(434,48,70,318,s)+h(492,220,1)+R(504,48,70,318,s)+h(516,220,1)+`<rect x="438" y="366" width="132" height="12" fill="#3a3937"/>`;
+  o+=`<path d="M270 234v-34q0-10 10-10h12q8 0 8 9" fill="none" stroke="#8f9396" stroke-width="5"/>`;}
+ if(P==='wardrobe'){const s=F('second','p2'),n=F('inside','p3');o+=`<rect x="70" y="374" width="470" height="12" fill="#0002"/>`;
+  o+=R(80,28,440,340,s)+R(90,36,205,322,n)+shade(90,36,205,322)+R(90,72,205,6,n)+R(90,262,205,6,n);
+  o+=`<path d="M96 94h193" stroke="#8f9396" stroke-width="5"/>`+[[112,'#7d8fa0'],[136,'#d9d3c7'],[160,'#6e5a4b'],[184,'#a9b1a0'],[208,'#3d444c']].map(([x,c])=>`<path d="M${x} 94l-9 12v88h22v-88l-9-12" fill="${c}"/>`).join('');
+  o+=R(94,272,197,40,f)+h(192,292)+R(94,316,197,40,f)+h(192,336);
+  if(mine().fit?.length)o+=`<path d="M228 176h62v78h-62z" fill="none" stroke="#8d9092" stroke-width="3"/><path d="M230 196h58M230 216h58M230 236h58" stroke="#8d9092" stroke-width="4"/>`;
+  o+=`<path d="M88 34L44 48v328l44-18z" fill="${f}" stroke="#0006"/><path d="M88 34L44 48v328l44-18z" fill="#0002"/>`+h(54,220,1);
+  o+=R(300,36,72,322,f)+h(362,205,1)+R(372,36,72,322,s)+h(382,205,1)+R(444,36,70,322,f)+h(454,205,1);}
+ if(P==='door'||P==='table'){const pt=g('paint'),wd=F('wood','p5'),z=pt&&pt.c?'#'+pt.c.slice(0,6):wd;
+  if(P==='door'){o+=R(200,20,200,354,z)+R(216,36,168,338,z,'stroke-width="2"');
+   o+=[[240,60,120,120],[240,236,120,112]].map(([x,y,w,k])=>R(x,y,w,k,z)+`<path d="M${x} ${y+k}V${y}h${w}" fill="none" stroke="#0007" stroke-width="4"/><path d="M${x+w} ${y}v${k}h${-w}" fill="none" stroke="#fff6" stroke-width="3"/>`).join('');
+   const v=mine().lever,lx=Array.isArray(v)&&item("lever",v);o+=lx?`<image href="${pic3(lx,v[1])}" transform="translate(384 0) scale(-1 1)" x="0" y="176" width="70" height="70"/>`:`<rect x="364" y="196" width="12" height="32" rx="3" fill="#8a8a88" stroke="#0005"/><rect x="336" y="203" width="36" height="8" rx="4" fill="#8a8a88" stroke="#0005"/>`;}
+  else{const l=g('legs');o+=`<ellipse cx="300" cy="386" rx="240" ry="14" fill="#0002"/>`;
+   const leg=(x,d)=>l?`<path d="M${x-12} 206h24l${d*16-6} 176h-8z" fill="#${l.c.slice(0,6)}" stroke="#0006"/>`:`<path d="M${x-14} 206h28l${d*4-5} 176h-18z" fill="${z}" stroke="#0006"/>`;
+   o+=leg(120,-1)+leg(480,1)+R(86,196,428,34,z)+`<path d="M60 176h480l20 14v10H40v-10z" fill="${z}" stroke="#0006"/><path d="M40 190h520v10H40z" fill="#0002"/>`;}}
+ $('pic').innerHTML='<defs>'+defs+'</defs>'+o};
+
+/* ---------- lists ---------- */
+const btn=(cls,on,at,txt)=>`<button class="${cls}" aria-pressed="${on}" ${at}>${txt}</button>`;
+const filtered=()=>{const q=S.q.trim().toLocaleLowerCase();return boards.filter(x=>x.b===S.brand&&(S.kind==='all'||x.k===S.kind)&&(!q||(x.name+' '+x.code).toLocaleLowerCase().includes(q)))};
+const grid=()=>{const p=S.part,v=mine()[p],G=$('grid');G.className=p==='fit'?'wide':src(p)[0].f?'fins':'';let list=isBoard(p)?filtered():src(p),all=list.length;
+ list=list.slice(0,shown);
+ G.innerHTML=list.map(x=>{
+  if(x.f){const f0=v&&v[0]===x.id?v[1]:null;return`<div class="hd"><img src="${pic3(x,f0||x.f[0])}" alt=""><b>${esc(x.name)}</b><small>${f0?x.pre+'-'+f0+'-':''}${ser(x)}${x.num}</small><div class="fin">${x.f.map(f=>`<button data-id="${x.id}" data-f="${f}" aria-pressed="${f===f0}" aria-label="${esc(x.name+' '+fin[f][S.lang==='ar'?1:0])}" title="${fin[f][S.lang==='ar'?1:0]}" style="background:#${fin[f][2]}"></button>`).join('')}</div></div>`}
+  if(p==='fit')return btn('',!!v?.includes(x.id),`data-id="${x.id}"`,`<img src="${picF(x)}" alt=""><b>${esc(nm(x))}</b><span>${esc(S.lang==='ar'?x.dar:x.d)}</span><small>${x.code}</small>`);
+  const c=x.c||'e8d9bccdb78f';return btn('',v===x.id,`data-id="${esc(x.id)}"`,`<span class="sw" style="${sw(c,x.c?x.look:'wood')}"></span><b>${esc(nm(x))}</b><small>${esc(x.code)}</small>`)}).join('')||`<p style="grid-column:1/-1">${t('nothing')}</p>`;
+ $('more').hidden=all<=shown;$('more').textContent=t('more')+' ('+(all-shown)+')'};
+const lines=()=>{const r=[];for(const p of pieces[S.piece]){if(p==='fit'){for(const id of mine().fit||[]){const x=item('fit',id);if(x)r.push({p,id,name:nm(x),code:x.code,c:'8d90928d9092',look:'plain'})}continue}const x=got(p);if(x)r.push({p,name:(isBoard(p)?t(x.b)+' ':'')+x.name,code:x.code,c:x.c||'e8d9bccdb78f',look:x.c?x.look:'wood',nocode:!x.code&&p!=='paint'})}return r};
+const text=()=>[t('hello')+': '+t(S.piece),S.who&&t('who')+': '+S.who,S.tel&&t('tel')+': '+S.tel,S.area&&t('area')+': '+S.area,dims().some(Boolean)&&'- '+t('size').split(/ in cm| بالسم/)[0]+': '+dims().map((v,i)=>v&&dl(i)+' '+v).filter(Boolean).join(' × ')+(S.lang==='ar'?' سم':' cm'),...lines().map(l=>'- '+t(l.p)+': '+l.name+(l.code?' ('+l.code+')':'')),S.note].filter(Boolean).join('\n');
+const sum=()=>{const L=lines();$('list').innerHTML=L.map((l,i)=>`<li><i class="sw" style="${sw(l.c,l.look)}"></i><span><b>${esc(t(l.p))}</b><br>${esc(l.name)}<br><bdi class="code">${esc(l.code||(l.nocode?t('nocode'):''))}</bdi></span><button data-i="${i}">${t('remove')}</button></li>`).join('')||`<li>${t('none')}</li>`;
+ $('count').textContent=L.length+' '+t('chosen');$('wa').href='https://wa.me/'+String(SITE.whatsapp||'').replace(/\D/g,'')+'?text='+encodeURIComponent(text());$('mail').hidden=!SITE.email;$('mail').href='mailto:'+(SITE.email||'')+'?subject='+encodeURIComponent(t('hello')+': '+t(S.piece))+'&body='+encodeURIComponent(text().replace(/\n/g,'\r\n'));$('wa').hidden=!!SITE.nocontact||!!(SITE.email&&!SITE.whatsapp);$('ddl').textContent=dl(2);DM.forEach((k,i)=>{if(document.activeElement!==$(k))$(k).value=dims()[i]});
+ const p=S.part,x=p==='fit'?item('fit',(mine().fit||[]).slice(-1)[0]):got(p);
+ $('now').innerHTML=x?`<b>${esc(p==='fit'?nm(x):x.name)}</b>${x.code?`<bdi class="code">${esc(x.code)}</bdi>`:''}${x.url?`<a href="${esc(x.url)}" target="_blank" rel="noopener">${t('photo')}</a>`:''}`:`<span class="soft">${t(p)}: ${t('tap')}</span>`};
+const chrome=()=>{document.documentElement.lang=S.lang;document.documentElement.dir=S.lang==='ar'?'rtl':'ltr';
+ document.querySelectorAll('[data-t]').forEach(e=>e.textContent=t(e.dataset.t));$('lang').textContent=t('lang');
+ $('pieces').innerHTML=Object.keys(pieces).map(k=>btn('tab',k===S.piece,`data-v="${k}"`,t(k))).join('');
+ $('parts').innerHTML=pieces[S.piece].map(p=>{const x=p==='fit'?((mine().fit||[]).length?{c:'8d90928d9092'}:null):got(p);return btn('tab',p===S.part,`data-v="${p}"`,(x?`<i style="background:#${(x.c||'e8d9bc').slice(0,6)}"></i>`:'')+t(p))}).join('');
+ $('brands').innerHTML=['K','C','S'].map(b=>btn('chip',b===S.brand,`data-v="${b}"`,t(b))).join('');
+ const ks=['all','wood','plain','stone',...(S.brand==='K'?['gloss']:[])];$('kinds').innerHTML=ks.map(k=>btn('chip',k===S.kind,`data-v="${k}"`,t(k+'k'))).join('');
+ $('filters').hidden=!isBoard(S.part);$('ph').textContent=t(S.part);$('pn').textContent=S.part==='second'?t('nsecond')+' '+t('n'+S.brand):isBoard(S.part)?t('n'+S.brand):t('n'+S.part);
+ $('find').placeholder=t('find');$('find').setAttribute('aria-label',t('find'))};
+const reveal=id=>{const r=$(id),b=r.querySelector('[aria-pressed=true]');if(!b)return;const a=r.getBoundingClientRect(),c=b.getBoundingClientRect();if(c.left<a.left+16)r.scrollLeft+=c.left-a.left-16;else if(c.right>a.right-16)r.scrollLeft+=c.right-a.right+16};
+const all=()=>{chrome();draw();grid();sum();save();reveal('pieces');reveal('parts')};
+const toTop=()=>{if(innerWidth>=900)return;const y=$('scene').offsetHeight,d=$('pickers').getBoundingClientRect().top-y;if(d<0)scrollBy(0,d)};
+const on=(id,fn)=>$(id).addEventListener('click',e=>{const b=e.target.closest('button');if(b)fn(b)});
+on('pieces',b=>{S.piece=b.dataset.v;S.part=pieces[S.piece][0];shown=48;all()});
+on('parts',b=>{S.part=b.dataset.v;shown=48;all();toTop()});
+on('brands',b=>{S.brand=b.dataset.v;S.kind='all';shown=48;all()});
+on('kinds',b=>{S.kind=b.dataset.v;shown=48;all()});
+on('grid',b=>{const id=b.dataset.id,m=mine(),p=S.part;if(!id)return;
+ if(p==='fit'){const a=m.fit||[];m.fit=a.includes(id)?a.filter(x=>x!==id):[...a,id]}
+ else if(b.dataset.f){const same=m[p]&&m[p][0]===id&&m[p][1]===b.dataset.f;if(same)delete m[p];else m[p]=[id,b.dataset.f]}
+ else if(m[p]===id)delete m[p];else m[p]=id;
+ const f=b.dataset.f;all();$('grid').querySelector(`[data-id="${CSS.escape(id)}"]${f?`[data-f="${f}"]`:''}`)?.focus({preventScroll:true})});
+on('list',b=>{const l=lines()[+b.dataset.i];if(!l)return;if(l.p==='fit')mine().fit=mine().fit.filter(x=>x!==l.id);else delete mine()[l.p];all()});
+$('more').onclick=()=>{shown+=48;grid()};
+$('lang').onclick=()=>{S.lang=S.lang==='ar'?'en':'ar';all()};
+$('find').oninput=e=>{S.q=e.target.value;shown=48;grid();save()};
+DM.forEach((k,i)=>{$(k).oninput=e=>{const a=dims().slice();a[i]=e.target.value.replace(/[^\d٠-٩.,]/g,'').slice(0,7);S.dims={...S.dims,[S.piece]:a};if(e.target.value!==a[i])e.target.value=a[i];sum();save()}});for(const k of['wa','mail'])$(k).addEventListener('click',()=>{$('msg').textContent=t(window.SITE&&!SITE.whatsapp&&!SITE.email?'nosite':'sent')});if(window.SITE)$('home').hidden=false;
+for(const k of['who','tel','area','note'])$(k).oninput=e=>{S[k]=e.target.value;sum();save()};
+$('clear').onclick=()=>{S.picks[S.piece]={};S.note='';S.dims={...S.dims,[S.piece]:['','','']};$('note').value='';$('msg').textContent='';all()};
+$('copy').onclick=async()=>{try{await navigator.clipboard.writeText(text());$('msg').textContent=t('copied')}catch(e){$('msg').textContent=t('nocopy')}};
+const start=d=>{let o=d&&d.picks?d:null;if(!o)try{o=JSON.parse(localStorage.getItem('woodpick1'))}catch(e){}if(o&&o.picks)S={...S,...o};$('find').value=S.q;$('who').value=S.who;$('note').value=S.note;$('tel').value=S.tel||'';$('area').value=S.area||'';const h=location.hash.match(/^#(kitchen|wardrobe|door|table)-(ar|en)$/);if(h){S.lang=h[2];if(S.piece!==h[1]){S.piece=h[1];S.part=pieces[h[1]][0]}}all()};
+if(window.claude?.hot?.ready)window.claude.hot.ready(start);else start();
+}
+</script>
+</body>
+</html>
