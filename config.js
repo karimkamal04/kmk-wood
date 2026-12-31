@@ -91,5 +91,58 @@ window.SITE = {
                  "630x840",
                  "499x840",
                  "711x840"
-             ]
+             ],
+    "groups":  {
+                   "wardrobe":  [
+                                    "work-33.jpg",
+                                    "work-37.jpg",
+                                    "work-34.jpg",
+                                    "work-01.jpg",
+                                    "work-35.jpg",
+                                    "work-38.jpg",
+                                    "work-36.jpg",
+                                    "work-23.jpg",
+                                    "work-21.jpg"
+                                ],
+                   "door":  [
+                                "work-07.jpg",
+                                "work-13.jpg",
+                                "work-17.jpg",
+                                "work-04.jpg",
+                                "work-15.jpg",
+                                "work-09.jpg",
+                                "work-14.jpg",
+                                "work-11.jpg",
+                                "work-27.jpg",
+                                "work-18.jpg",
+                                "work-24.jpg",
+                                "work-29.jpg"
+                            ],
+                   "tv":  [
+                              "work-03.jpg",
+                              "work-02.jpg",
+                              "work-12.jpg",
+                              "work-25.jpg",
+                              "work-08.jpg",
+                              "work-20.jpg",
+                              "work-16.jpg",
+                              "work-31.jpg"
+                          ],
+                   "kitchen":  [
+                                   "work-05.jpg",
+                                   "work-26.jpg",
+                                   "work-10.jpg"
+                               ],
+                   "table":  [
+                                 "work-19.jpg",
+                                 "work-30.jpg",
+                                 "work-39.jpg",
+                                 "work-28.jpg"
+                             ],
+                   "other":  [
+                                 "work-06.jpg",
+                                 "work-22.jpg",
+                                 "work-32.jpg"
+                             ]
+               }
 };

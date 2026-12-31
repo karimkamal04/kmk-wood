@@ -54,7 +54,7 @@ iframe{border:0;width:100%;height:100%;display:block;opacity:0;pointer-events:no
 #how{background:var(--mist)}
 ol{list-style:none;margin:32px 0 0;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:28px}
 li{border-top:2px solid var(--ink);padding-top:14px}
-.shots{display:flex;gap:16px;overflow-x:auto;scroll-snap-type:x mandatory;margin-top:28px;padding-bottom:10px}
+.shots{display:flex;gap:16px;overflow-x:auto;scroll-snap-type:x mandatory;margin-top:12px;padding-bottom:10px}#shots section{margin-top:34px;scroll-margin-top:84px}#shots h3 span{color:var(--soft);font-weight:400;margin-inline-start:8px}
 .shots img{flex:none;height:min(420px,64vw);width:auto;max-width:none;scroll-snap-align:start}
 #contact{background:var(--deep);color:#fff}
 #contact .in{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr);gap:32px 64px;align-items:end}
@@ -74,7 +74,7 @@ footer{background:var(--deep);color:#bcd0c5;border-top:1px solid #33594c;font-si
  <div class="in"><div><h1 data-t="h1"></h1><p data-t="intro"></p></div>
   <div><div class="tabs" id="tabs"></div><p class="hint" id="hint"></p><div class="acts" style="margin-top:18px"><a class="go" id="cta" data-t="cta"></a></div></div></div>
 </section><section id="make" class="band"><div class="in"><h2 data-t="makeH"></h2><p data-t="makeP"></p><div class="pieces" id="pieces"></div></div></section>
-<section id="work" class="band" hidden><div class="in"><h2 data-t="workH"></h2><div class="shots" id="shots" tabindex="0"></div></div></section>
+<section id="work" class="band" hidden><div class="in"><h2 data-t="workH"></h2><div id="shots"></div></div></section>
 <section id="inside"><img src="img/open.jpg" loading="lazy" id="open"><div><div class="in" style="padding-block:0"><h2 data-t="inH"></h2><p data-t="inP"></p><p class="hint" id="real" data-t="real"></p></div></div></section>
 <section id="how" class="band"><div class="in"><h2 data-t="howH"></h2><ol id="steps"></ol></div></section>
 <section id="contact" class="band"><div class="in"><div><h2 data-t="conH"></h2><p data-t="conP"></p><div class="acts"><a class="go" id="wa" target="_blank" rel="noopener" data-t="wa"></a><a class="go alt" id="mail" data-t="mail"></a></div></div><dl id="who"></dl></div></section>
@@ -93,7 +93,7 @@ const T = {
   tv: ['حيطان تلفزيون ومكتبات', 'خشب وإضاءة مخفية ورفوف، ومكان للأسلاك وللدفّاية الكهربائية.'], askTv: 'اسألنا عنها', helloTv: 'مرحبا، بدي إسأل عن حيط تلفزيون أو مكتبة على القياس.', kitchen: ['مطبخ', 'درف، سطح، مسكات، وإكسسوار داخلي متل السلال والزوايا الدوّارة.'], wardrobe: ['خزانة', 'علّاقات ورفوف وجوارير، مقسّمة متل ما بدك.'], door: ['باب', 'خشب طبيعي أو دهان، مع مسكات مودرن وكلاسيك.'], table: ['مكاتب وطاولات', 'مكاتب، كاونترات استقبال، كونسولات وطاولات على القياس.'],
   howH: 'من الاختيار للتركيب', steps: [['بتختار', 'اللون والخشب والمسكات، وقياس تقريبي.'], ['بتبعت', 'الطلب بيوصلنا عالواتساب أو الإيميل.'], ['مناخد القياس', 'منتفق على التفاصيل، ومنبعتلك رسمة 3D وعرض سعر.'], ['منصنّع ومنركّب', 'منبلّش بعد ما توافق على الرسمة والسعر.']],
   inH: 'من جوّا كمان، على ذوقك', inP: 'جوارير مقسّمة، رفوف وعلّاقات. خبّرنا شو عندك ومنقسّم القطعة عليه.', real: 'الصور للأفكار، مش من شغلنا.', to3: 'شوف مثل 3D', wait3: 'عم يفتح…', toP: 'رجوع للصورة',
-  workH: 'من شغلنا', conH: 'خبّرنا شو بدك', conP: 'فيك تبعت صورة أو رسمة بالإيد، والقياس التقريبي بيكفّي للبداية.', wa: 'راسلنا عالواتساب', mail: 'ابعت إيميل', phone: 'تلفون', email: 'إيميل', address: 'العنوان',
+  workH: 'من شغلنا', cats: { wardrobe: 'خزائن وغرف ملابس', door: 'أبواب', tv: 'حيطان تلفزيون ومكتبات', kitchen: 'مطابخ', table: 'مكاتب وكاونترات وكونسولات', other: 'أعمال تانية' }, conH: 'خبّرنا شو بدك', conP: 'فيك تبعت صورة أو رسمة بالإيد، والقياس التقريبي بيكفّي للبداية.', wa: 'راسلنا عالواتساب', mail: 'ابعت إيميل', phone: 'تلفون', email: 'إيميل', address: 'العنوان',
   introN: 'اختار اللون والمسكات، وشوف القطعة 3D. منشتغل بقطر.', sentN: 'لائحة اختياراتك.', inN: 'جوارير مقسّمة، رفوف وعلّاقات، مقسّمة حسب أغراضك.',
   hello: 'مرحبا، بدي إسأل عن شغل خشب على القياس.', subj: 'طلب شغل خشب' },
  en: { doc: 'Custom kitchens and joinery', lang: 'العربية', shop: 'Workshop name', nMake: 'What we make', nHow: 'How it works', nContact: 'Contact',
@@ -104,7 +104,7 @@ const T = {
   tv: ['TV walls and libraries', 'Wood panels, hidden lighting and shelves, with room for cables and an electric fireplace.'], askTv: 'Ask us about one', helloTv: 'Hello, I would like to ask about a made-to-size TV wall or library.', kitchen: ['Kitchen', 'Doors, worktop, handles, and inside fittings such as baskets and corner trays.'], wardrobe: ['Wardrobe', 'Hanging space, shelves and drawers, divided the way you want.'], door: ['Door', 'Natural wood or paint, with modern and classic handles.'], table: ['Desks and tables', 'Desks, reception counters, sideboards and tables, made to size.'],
   howH: 'From choosing to fitting', steps: [['You choose', 'Colour, wood and handles, with a rough size.'], ['You send', 'Your request reaches us by WhatsApp or email.'], ['We measure', 'We agree the details and send you a 3D drawing and a price.'], ['We make and fit', 'Work starts once you approve the drawing and the price.']],
   inH: 'Planned on the inside too', inP: 'Drawers with dividers, shelves and hanging space. Tell us what you own and we plan the piece around it.', real: 'Photos are for ideas, not our own work.', to3: 'See an example in 3D', wait3: 'Opening…', toP: 'Back to the photo',
-  workH: 'Our work', conH: 'Tell us what you need', conP: 'You can send a photo or a hand sketch. A rough size is enough to start.', wa: 'Message us on WhatsApp', mail: 'Send an email', phone: 'Phone', email: 'Email', address: 'Address',
+  workH: 'Our work', cats: { wardrobe: 'Wardrobes and dressing rooms', door: 'Doors', tv: 'TV walls and libraries', kitchen: 'Kitchens', table: 'Desks, counters and sideboards', other: 'Other work' }, conH: 'Tell us what you need', conP: 'You can send a photo or a hand sketch. A rough size is enough to start.', wa: 'Message us on WhatsApp', mail: 'Send an email', phone: 'Phone', email: 'Email', address: 'Address',
   introN: 'Choose colours and handles, and see the piece in 3D. We work in Qatar.', sentN: 'Your list of choices.', inN: 'Drawers with dividers, shelves and hanging space, planned around what you own.',
   hello: 'Hello, I would like to ask about made-to-size woodwork.', subj: 'Woodwork request' } };
 let L = /^ar/.test(navigator.language || '') ? 'ar' : 'en', P = 'tv'; try { L = localStorage.getItem('sitelang') || L; } catch (e) {} if (!T[L]) L = 'ar';
@@ -113,7 +113,7 @@ if (off) for (const t of [T.ar, T.en]) { t.intro = t.introN; t.inP = t.inN; t.ct
 let three = false; // the photo is shown first; the 3D loads only when asked for
 const label = () => { const t = T[L], on = $('view').classList.contains('on'); $('flip').textContent = !three ? t.to3 : on ? t.toP : t.wait3; $('hint').textContent = three ? t.hint : W.stock ? t.real : ''; };
 const ready = () => { if (three) { $('view').classList.add('on'); label(); } };
-const link = k => k !== 'tv' ? `choose.html#${k}-${L}` : num ? `https://wa.me/${num}?text=${encodeURIComponent(T[L].helloTv)}` : off ? '#work' : '#contact'; // TV walls have no 3D or colour page yet
+const link = k => k !== 'tv' ? `choose.html#${k}-${L}` : num ? `https://wa.me/${num}?text=${encodeURIComponent(T[L].helloTv)}` : off ? (W.groups ? '#work-tv' : '#work') : '#contact'; // TV walls have no 3D or colour page yet
 const stage = () => {
   if (P === 'tv') three = false;
   const v = $('view'), src = `view-${P}.html#show-${L}`; v.classList.remove('on'); $('stage').style.backgroundImage = `url(img/${P}.jpg)`; v.hidden = !three;
@@ -126,7 +126,10 @@ $('flip').onclick = () => { three = !three; stage(); };const show = () => {
   $('draft').hidden = !!((W.name || W.name_en) && (num || W.email)) || off; $('contact').hidden = $('nContact').hidden = off;
   $('pieces').replaceChildren(...KEYS.map(k => { const a = el('a'), d = el('div', '', 'im'), i = el('img'); a.href = link(k); if (k === 'tv' && num) { a.target = '_blank'; a.rel = 'noopener'; } i.sizes = k === KEYS[KEYS.length - 1] ? '(max-width:520px) 92vw, (max-width:1240px) 92vw, 1140px' : '(max-width:520px) 92vw, (max-width:1240px) 45vw, 560px'; i.srcset = `img/${k}-s.jpg 900w, img/${k}.jpg 1600w`; i.src = `img/${k}-s.jpg`; i.alt = t[k][0]; i.loading = 'lazy'; d.append(i); a.append(d, el('h3', t[k][0]), el('p', t[k][1]), el('span', k === 'tv' ? t.askTv : t.open)); return a; }));
   $('steps').replaceChildren(...t.steps.map(s => { const l = el('li'); l.append(el('h3', s[0]), el('p', s[1])); return l; }));
-  const ph = W.photos || []; $('work').hidden = $('nWork').hidden = !ph.length; $('shots').replaceChildren(...ph.map((f, n) => { const i = el('img'), s = ((W.dims || [])[n] || '').split('x'); i.loading = 'lazy'; if (s[1]) { i.width = s[0]; i.height = s[1]; } i.alt = t.workH; i.src = 'photos/' + encodeURIComponent(f); return i; }));
+  const ph = W.photos || []; $('work').hidden = $('nWork').hidden = !ph.length; const gr = W.groups || { '': ph }; $('shots').replaceChildren(...Object.keys(gr).filter(k => gr[k].length).map(k => { // one titled row for each category
+    const sec = el('section'), row = el('div', '', 'shots'), ti = (t.cats[k] || t.workH); sec.id = 'work-' + k; row.tabIndex = 0; row.setAttribute('role', 'group'); row.setAttribute('aria-label', ti);
+    if (k) { const h = el('h3', ti); h.append(el('span', String(gr[k].length))); sec.append(h); }
+    row.append(...gr[k].map(f => { const i = el('img'), s = ((W.dims || [])[ph.indexOf(f)] || '').split('x'); i.loading = 'lazy'; if (s[1]) { i.width = s[0]; i.height = s[1]; } i.alt = ti; i.src = 'photos/' + encodeURIComponent(f); return i; })); sec.append(row); return sec; }));
   $('wa').hidden = !num; $('wa').href = `https://wa.me/${num}?text=${encodeURIComponent(t.hello)}`; $('mail').hidden = !W.email; $('mail').href = `mailto:${W.email}?subject=${encodeURIComponent(t.subj)}&body=${encodeURIComponent(t.hello)}`;
   $('who').replaceChildren(...[['phone', W.phone, 'tel:' + String(W.phone || '').replace(/[^\d+]/g, '')], ['email', W.email, 'mailto:' + W.email], ['address', ad]].filter(x => x[1]).map(([k, v, h]) => { const d = el('div'), dd = el('dd'), b = el(h ? 'a' : 'span', v); if (h) { b.href = h; b.dir = 'ltr'; } dd.append(b); d.append(el('dt', t[k]), dd); return d; }));
   $('open').alt = t.inH; $('real').hidden = !W.stock; stage();
